@@ -1,0 +1,17 @@
+import '../../core/utils/result.dart';
+import '../entities/user.dart';
+
+abstract class AuthRepository {
+  FutureResult<User> signInWithEmail(String email, String password);
+  FutureResult<User> signUpWithEmail({
+    required String email,
+    required String password,
+    required String name,
+    required String city,
+    String? cpf,
+  });
+  FutureResult<void> signOut();
+  FutureResult<User> getCurrentUser();
+  Future<String?> getAuthToken();
+  Stream<bool> get authStateChanges;
+}
