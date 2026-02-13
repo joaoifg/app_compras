@@ -3,7 +3,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from .config import settings
 from .database import engine, Base
 from .utils.firebase_admin import initialize_firebase
-from .api.routes import auth, products, prices, supermarkets
+from .api.routes import auth, products, prices, supermarkets, shopping_lists, scores, notifications
+
+# Import all models so Base.metadata knows about them
+from .models import user, product, price, supermarket, shopping_list, user_score, badge, notification_token  # noqa
 
 # Create all tables
 Base.metadata.create_all(bind=engine)
@@ -31,6 +34,9 @@ app.include_router(auth.router, prefix=settings.API_V1_STR, tags=["auth"])
 app.include_router(products.router, prefix=settings.API_V1_STR, tags=["products"])
 app.include_router(prices.router, prefix=settings.API_V1_STR, tags=["prices"])
 app.include_router(supermarkets.router, prefix=settings.API_V1_STR, tags=["supermarkets"])
+app.include_router(shopping_lists.router, prefix=settings.API_V1_STR, tags=["shopping-lists"])
+app.include_router(scores.router, prefix=settings.API_V1_STR, tags=["scores"])
+app.include_router(notifications.router, prefix=settings.API_V1_STR, tags=["notifications"])
 
 @app.get("/")
 async def root():

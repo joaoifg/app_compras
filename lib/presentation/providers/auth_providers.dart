@@ -57,11 +57,13 @@ class AuthNotifier extends StateNotifier<AuthState> {
   final SignInWithEmail _signInWithEmail;
   final SignUpWithEmail _signUpWithEmail;
   final SignOut _signOut;
+  final Ref _ref;
 
   AuthNotifier(
     this._signInWithEmail,
     this._signUpWithEmail,
     this._signOut,
+    this._ref,
   ) : super(AuthState());
 
   Future<bool> signIn(String email, String password) async {
@@ -110,6 +112,40 @@ class AuthNotifier extends StateNotifier<AuthState> {
     );
   }
 
+  Future<bool> signInWithGoogle() async {
+    state = state.copyWith(isLoading: true, error: null);
+
+    final result = await _ref.read(authRepositoryProvider).signInWithGoogle();
+
+    return result.fold(
+      (failure) {
+        state = state.copyWith(isLoading: false, error: failure.message);
+        return false;
+      },
+      (_) {
+        state = state.copyWith(isLoading: false);
+        return true;
+      },
+    );
+  }
+
+  Future<bool> signInWithApple() async {
+    state = state.copyWith(isLoading: true, error: null);
+
+    final result = await _ref.read(authRepositoryProvider).signInWithApple();
+
+    return result.fold(
+      (failure) {
+        state = state.copyWith(isLoading: false, error: failure.message);
+        return false;
+      },
+      (_) {
+        state = state.copyWith(isLoading: false);
+        return true;
+      },
+    );
+  }
+
   Future<void> signOut() async {
     await _signOut();
   }
@@ -122,5 +158,6 @@ final authNotifierProvider =
     ref.read(signInWithEmailProvider),
     ref.read(signUpWithEmailProvider),
     ref.read(signOutProvider),
+    ref,
   );
 });

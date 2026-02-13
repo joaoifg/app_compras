@@ -6,6 +6,16 @@
 
 Este projeto está **95% completo** e pronto para testes! Backend FastAPI + Flutter app com Clean Architecture.
 
+## 📚 Documentação
+
+Toda a documentação do projeto está organizada na pasta [`docs/`](./docs/):
+
+- **[O Que Já Foi Feito](./docs/O_QUE_JA_FOI_FEITO.md)** - Lista completa de funcionalidades implementadas
+- **[Sugestões de Melhorias](./docs/SUGESTOES_MELHORIAS.md)** - Melhorias e incrementos sugeridos
+- **[Resumo da Implementação](./docs/IMPLEMENTATION_SUMMARY.md)** - Resumo executivo do projeto
+- **[Análise DevOps/Infra/Sustentação](./docs/DEVOPS_INFRA_ANALISE.md)** - Análise completa de infraestrutura e DevOps
+- **[Resumo Melhorias Docker](./docs/RESUMO_MELHORIAS_DOCKER.md)** - Melhorias implementadas no Docker
+
 ---
 
 ## ✅ O Que Já Está Funcionando
@@ -14,7 +24,9 @@ Este projeto está **95% completo** e pronto para testes! Backend FastAPI + Flut
 - ✅ API REST completa com endpoints de auth, products, prices, supermarkets
 - ✅ Firebase Admin SDK para validação de tokens
 - ✅ SQLAlchemy models + Alembic migrations
-- ✅ Docker Compose configurado
+- ✅ Docker Compose configurado (dev e produção)
+- ✅ Dockerfile otimizado com multi-stage build
+- ✅ Configuração via variáveis de ambiente
 - ✅ Documentação interativa em `/docs`
 
 ### Flutter App
@@ -104,6 +116,31 @@ Este projeto está **95% completo** e pronto para testes! Backend FastAPI + Flut
 
 ### 🐍 PASSO 2: Iniciar Backend
 
+**Opção 1: Com Docker (Recomendado)** 🐳
+
+```bash
+cd backend
+
+# Configurar variáveis de ambiente
+cp env.example .env
+# Edite .env com suas configurações
+
+# Gerar SECRET_KEY
+openssl rand -hex 32
+# Cole no .env
+
+# Iniciar serviços (PostgreSQL + API)
+docker-compose up -d
+
+# Executar migrations
+docker-compose exec api alembic upgrade head
+
+# Ver logs
+docker-compose logs -f api
+```
+
+**Opção 2: Sem Docker**
+
 ```bash
 cd backend
 
@@ -111,13 +148,13 @@ cd backend
 pip install -r requirements.txt
 
 # Configurar .env
-cp .env.example .env
+cp env.example .env
 
 # Gerar SECRET_KEY
 openssl rand -hex 32
 # Cole no .env
 
-# Iniciar PostgreSQL
+# Iniciar PostgreSQL (ou use Docker apenas para o banco)
 docker-compose up -d postgres
 
 # Criar tabelas
@@ -130,6 +167,9 @@ uvicorn app.main:app --reload
 API disponível em:
 - http://localhost:8000
 - Docs: http://localhost:8000/docs
+- Health: http://localhost:8000/health
+
+📖 **Para mais detalhes sobre Docker, veja:** [`backend/README_DOCKER.md`](./backend/README_DOCKER.md)
 
 ---
 

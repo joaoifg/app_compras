@@ -9,10 +9,12 @@ import '../../data/repositories/auth_repository_impl.dart';
 import '../../data/repositories/product_repository_impl.dart';
 import '../../data/repositories/price_repository_impl.dart';
 import '../../data/repositories/supermarket_repository_impl.dart';
+import '../../data/repositories/shopping_list_repository_impl.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../domain/repositories/product_repository.dart';
 import '../../domain/repositories/price_repository.dart';
 import '../../domain/repositories/supermarket_repository.dart';
+import '../../domain/repositories/shopping_list_repository.dart';
 import '../../core/constants/app_constants.dart';
 
 // Dio Provider with auth interceptor
@@ -91,4 +93,11 @@ final priceRepositoryProvider = Provider<PriceRepository>((ref) {
 
 final supermarketRepositoryProvider = Provider<SupermarketRepository>((ref) {
   return SupermarketRepositoryImpl(ref.read(apiClientProvider));
+});
+
+final shoppingListRepositoryProvider = Provider<ShoppingListRepository>((ref) {
+  return ShoppingListRepositoryImpl(
+    ref.read(apiClientProvider),
+    ref.read(shoppingListLocalDataSourceProvider),
+  );
 });

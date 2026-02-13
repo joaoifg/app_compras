@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -33,6 +34,22 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           _passwordController.text,
         );
 
+    if (success && mounted) {
+      context.go('/home');
+    }
+  }
+
+  Future<void> _signInWithGoogle() async {
+    final success =
+        await ref.read(authNotifierProvider.notifier).signInWithGoogle();
+    if (success && mounted) {
+      context.go('/home');
+    }
+  }
+
+  Future<void> _signInWithApple() async {
+    final success =
+        await ref.read(authNotifierProvider.notifier).signInWithApple();
     if (success && mounted) {
       context.go('/home');
     }
@@ -92,7 +109,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         return 'Digite seu email';
                       }
                       if (!value.contains('@')) {
-                        return 'Email inválido';
+                        return 'Email invalido';
                       }
                       return null;
                     },
@@ -124,7 +141,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         return 'Digite sua senha';
                       }
                       if (value.length < AppConstants.minPasswordLength) {
-                        return 'Senha deve ter no mínimo ${AppConstants.minPasswordLength} caracteres';
+                        return 'Senha deve ter no minimo ${AppConstants.minPasswordLength} caracteres';
                       }
                       return null;
                     },
@@ -153,12 +170,56 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           )
                         : const Text('Entrar'),
                   ),
+                  const SizedBox(height: 24),
+
+                  // Divider
+                  Row(
+                    children: [
+                      const Expanded(child: Divider()),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Text(
+                          'ou continue com',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ),
+                      const Expanded(child: Divider()),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Social Sign-In Buttons
+                  OutlinedButton.icon(
+                    onPressed: authState.isLoading ? null : _signInWithGoogle,
+                    icon: const Icon(Icons.g_mobiledata, size: 24),
+                    label: const Text('Continuar com Google'),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                  ),
+                  if (Platform.isIOS) ...[
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: authState.isLoading ? null : _signInWithApple,
+                      icon: const Icon(Icons.apple, size: 24),
+                      label: const Text('Continuar com Apple'),
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 16),
 
                   // Register Link
                   TextButton(
                     onPressed: () => context.go('/register'),
-                    child: const Text('Não tem conta? Cadastre-se'),
+                    child: const Text('Nao tem conta? Cadastre-se'),
                   ),
                 ],
               ),

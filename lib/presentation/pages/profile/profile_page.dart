@@ -3,6 +3,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../providers/auth_providers.dart';
+import '../../providers/theme_provider.dart';
+import '../../providers/repository_providers.dart';
+
+// Score provider for profile page
+final _userScoreProvider = FutureProvider((ref) async {
+  try {
+    final apiClient = ref.read(apiClientProvider);
+    final score = await apiClient.getMyScore();
+    return score;
+  } catch (_) {
+    return null;
+  }
+});
 
 class ProfilePage extends ConsumerWidget {
   const ProfilePage({super.key});
@@ -10,6 +23,9 @@ class ProfilePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final userAsync = ref.watch(userProvider);
+    final themeNotifier = ref.watch(themeProvider.notifier);
+    final isDark = ref.watch(themeProvider) == ThemeMode.dark;
+    final scoreAsync = ref.watch(_userScoreProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -70,35 +86,137 @@ class ProfilePage extends ConsumerWidget {
               ),
               const SizedBox(height: 24),
 
-              // Stats (Placeholder)
+              // Gamification Section
               Text(
-                'Estatísticas',
+                'Gamificacao',
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: 16),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    children: [
-                      _StatRow(
-                        icon: Icons.attach_money,
-                        label: 'Total gasto',
-                        value: 'R\$ 0,00',
+              scoreAsync.when(
+                data: (score) {
+                  if (score == null) {
+                    return Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          children: [
+                            _StatRow(
+                              icon: Icons.star,
+                              label: 'Pontos',
+                              value: '0',
+                            ),
+                            const Divider(),
+                            _StatRow(
+                              icon: Icons.trending_up,
+                              label: 'Nivel',
+                              value: '1',
+                            ),
+                            const Divider(),
+                            _StatRow(
+                              icon: Icons.receipt,
+                              label: 'Precos cadastrados',
+                              value: '0',
+                            ),
+                          ],
+                        ),
                       ),
-                      const Divider(),
-                      _StatRow(
-                        icon: Icons.savings,
-                        label: 'Total economizado',
-                        value: 'R\$ 0,00',
+                    );
+                  }
+                  return Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        children: [
+                          // Level badge
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: AppTheme.primaryColor.withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              'Nivel ${score.level}',
+                              style: const TextStyle(
+                                color: AppTheme.primaryColor,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          _StatRow(
+                            icon: Icons.star,
+                            label: 'Pontos totais',
+                            value: '${score.totalPoints}',
+                          ),
+                          const Divider(),
+                          _StatRow(
+                            icon: Icons.receipt,
+                            label: 'Precos cadastrados',
+                            value: '${score.pricesSubmitted}',
+                          ),
+                          const Divider(),
+                          _StatRow(
+                            icon: Icons.inventory_2,
+                            label: 'Produtos adicionados',
+                            value: '${score.productsAdded}',
+                          ),
+                          const Divider(),
+                          _StatRow(
+                            icon: Icons.list_alt,
+                            label: 'Listas criadas',
+                            value: '${score.listsCreated}',
+                          ),
+                          if (score.badges.isNotEmpty) ...[
+                            const SizedBox(height: 16),
+                            const Divider(),
+                            const SizedBox(height: 8),
+                            Text(
+                              'Badges',
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: score.badges.map((badge) {
+                                return Chip(
+                                  avatar: Text(badge.badge.icon),
+                                  label: Text(badge.badge.name),
+                                );
+                              }).toList(),
+                            ),
+                          ],
+                        ],
                       ),
-                      const Divider(),
-                      _StatRow(
-                        icon: Icons.receipt,
-                        label: 'Preços cadastrados',
-                        value: '0',
-                      ),
-                    ],
+                    ),
+                  );
+                },
+                loading: () => const Card(
+                  child: Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Center(child: CircularProgressIndicator()),
+                  ),
+                ),
+                error: (_, __) => Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      children: [
+                        _StatRow(
+                          icon: Icons.star,
+                          label: 'Pontos',
+                          value: '0',
+                        ),
+                        const Divider(),
+                        _StatRow(
+                          icon: Icons.trending_up,
+                          label: 'Nivel',
+                          value: '1',
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -106,13 +224,22 @@ class ProfilePage extends ConsumerWidget {
 
               // Settings
               Text(
-                'Configurações',
+                'Configuracoes',
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: 16),
               Card(
                 child: Column(
                   children: [
+                    SwitchListTile(
+                      secondary: Icon(
+                        isDark ? Icons.dark_mode : Icons.light_mode,
+                      ),
+                      title: const Text('Modo Escuro'),
+                      value: isDark,
+                      onChanged: (_) => themeNotifier.toggleTheme(),
+                    ),
+                    const Divider(height: 1),
                     ListTile(
                       leading: const Icon(Icons.edit),
                       title: const Text('Editar Perfil'),
@@ -127,12 +254,13 @@ class ProfilePage extends ConsumerWidget {
                     const Divider(height: 1),
                     ListTile(
                       leading: const Icon(Icons.notifications),
-                      title: const Text('Notificações'),
+                      title: const Text('Notificacoes'),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                              content: Text('Em breve: Configurações de notificações')),
+                              content: Text(
+                                  'Em breve: Configuracoes de notificacoes')),
                         );
                       },
                     ),

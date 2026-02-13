@@ -4,6 +4,7 @@ import '../../core/utils/result.dart';
 import '../../domain/entities/supermarket.dart';
 import '../../domain/repositories/supermarket_repository.dart';
 import '../datasources/remote/api_client.dart';
+import '../models/supermarket_model.dart';
 import '../../core/utils/logger.dart';
 
 class SupermarketRepositoryImpl implements SupermarketRepository {

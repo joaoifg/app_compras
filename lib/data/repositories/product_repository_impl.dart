@@ -4,6 +4,7 @@ import '../../core/utils/result.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/repositories/product_repository.dart';
 import '../datasources/remote/api_client.dart';
+import '../models/product_model.dart';
 import '../../core/utils/logger.dart';
 
 class ProductRepositoryImpl implements ProductRepository {

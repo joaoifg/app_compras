@@ -58,11 +58,16 @@ async def update_current_user(
     db: Session = Depends(get_db)
 ):
     """Update current user information"""
-    current_user.name = user_data.name
-    current_user.city = user_data.city
-    current_user.cpf = user_data.cpf
+    # Re-fetch the user in the current db session to avoid detached instance issues
+    user = db.query(User).filter(User.id == current_user.id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    user.name = user_data.name
+    user.city = user_data.city
+    user.cpf = user_data.cpf
 
     db.commit()
-    db.refresh(current_user)
+    db.refresh(user)
 
-    return current_user
+    return user

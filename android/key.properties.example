@@ -1,0 +1,21 @@
+# ============================================
+# Android Signing Configuration
+# ============================================
+# Copie este arquivo para key.properties e preencha com suas informações
+# Comando: cp key.properties.example key.properties
+#
+# IMPORTANTE: NÃO commite key.properties no Git!
+# Adicione ao .gitignore
+
+# Senha do keystore (a que você definiu ao criar o keystore)
+storePassword=sua-senha-do-keystore-aqui
+
+# Senha da chave (pode ser a mesma do keystore)
+keyPassword=sua-senha-da-chave-aqui
+
+# Alias da chave (geralmente "upload")
+keyAlias=upload
+
+# Caminho relativo para o arquivo keystore
+# Se o keystore estiver em android/upload-keystore.jks
+storeFile=upload-keystore.jks

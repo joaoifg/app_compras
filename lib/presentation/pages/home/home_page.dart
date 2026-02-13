@@ -38,7 +38,7 @@ class HomePage extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Olá, ${user.name}!',
+                          'Ola, ${user.name}!',
                           style: Theme.of(context).textTheme.headlineMedium,
                         ),
                         const SizedBox(height: 8),
@@ -60,7 +60,7 @@ class HomePage extends ConsumerWidget {
 
                 // Quick Actions
                 Text(
-                  'Ações Rápidas',
+                  'Acoes Rapidas',
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 16),
@@ -74,7 +74,7 @@ class HomePage extends ConsumerWidget {
                   children: [
                     _QuickActionCard(
                       icon: Icons.qr_code_scanner,
-                      label: 'Escanear Preço',
+                      label: 'Escanear Preco',
                       color: AppTheme.primaryColor,
                       onTap: () => context.push('/scanner'),
                     ),
@@ -82,35 +82,19 @@ class HomePage extends ConsumerWidget {
                       icon: Icons.list,
                       label: 'Minhas Listas',
                       color: AppTheme.secondaryColor,
-                      onTap: () {
-                        // Will implement later
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                              content: Text('Em breve: Listas de compras')),
-                        );
-                      },
+                      onTap: () => context.push('/shopping-lists'),
                     ),
                     _QuickActionCard(
                       icon: Icons.show_chart,
-                      label: 'Histórico',
+                      label: 'Historico',
                       color: AppTheme.accentColor,
-                      onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                              content: Text('Em breve: Histórico de preços')),
-                        );
-                      },
+                      onTap: () => context.push('/history'),
                     ),
                     _QuickActionCard(
                       icon: Icons.compare,
-                      label: 'Comparar Preços',
+                      label: 'Comparar Precos',
                       color: Colors.blue,
-                      onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                              content: Text('Em breve: Comparação de preços')),
-                        );
-                      },
+                      onTap: () => context.push('/compare'),
                     ),
                   ],
                 ),

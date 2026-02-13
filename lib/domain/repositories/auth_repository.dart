@@ -10,6 +10,8 @@ abstract class AuthRepository {
     required String city,
     String? cpf,
   });
+  FutureResult<User> signInWithGoogle();
+  FutureResult<User> signInWithApple();
   FutureResult<void> signOut();
   FutureResult<User> getCurrentUser();
   Future<String?> getAuthToken();

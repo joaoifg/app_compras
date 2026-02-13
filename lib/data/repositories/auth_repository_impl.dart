@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
+import 'package:google_sign_in/google_sign_in.dart';
 import '../../core/errors/failures.dart';
 import '../../core/utils/result.dart';
 import '../../domain/entities/user.dart';
@@ -7,6 +8,7 @@ import '../../domain/repositories/auth_repository.dart';
 import '../datasources/remote/auth_remote_datasource.dart';
 import '../datasources/remote/api_client.dart';
 import '../datasources/local/user_local_datasource.dart';
+import '../models/user_model.dart';
 import '../../core/utils/logger.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
@@ -79,6 +81,80 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  FutureResult<User> signInWithGoogle() async {
+    try {
+      final googleSignIn = GoogleSignIn();
+      final googleUser = await googleSignIn.signIn();
+      if (googleUser == null) {
+        return Left(AuthFailure('Login com Google cancelado'));
+      }
+
+      final googleAuth = await googleUser.authentication;
+      final credential = firebase_auth.GoogleAuthProvider.credential(
+        accessToken: googleAuth.accessToken,
+        idToken: googleAuth.idToken,
+      );
+
+      await firebase_auth.FirebaseAuth.instance.signInWithCredential(credential);
+
+      // Register or get user from backend
+      final firebaseUser = firebase_auth.FirebaseAuth.instance.currentUser!;
+      try {
+        final userModel = await _apiClient.getCurrentUser();
+        await _localDataSource.cacheUser(userModel);
+        return Right(userModel.toEntity());
+      } catch (_) {
+        // User not registered yet, register
+        final userModel = await _apiClient.register({
+          'email': firebaseUser.email ?? '',
+          'name': firebaseUser.displayName ?? 'Usuario',
+          'city': '',
+        });
+        await _localDataSource.cacheUser(userModel);
+        return Right(userModel.toEntity());
+      }
+    } on firebase_auth.FirebaseAuthException catch (e) {
+      appLogger.e('Google sign-in Firebase error: ${e.code}');
+      return Left(AuthFailure(_getAuthErrorMessage(e.code)));
+    } catch (e) {
+      appLogger.e('Google sign-in error: $e');
+      return Left(ServerFailure('Falha ao fazer login com Google: $e'));
+    }
+  }
+
+  @override
+  FutureResult<User> signInWithApple() async {
+    try {
+      final appleProvider = firebase_auth.AppleAuthProvider();
+      appleProvider.addScope('email');
+      appleProvider.addScope('name');
+
+      await firebase_auth.FirebaseAuth.instance.signInWithProvider(appleProvider);
+
+      final firebaseUser = firebase_auth.FirebaseAuth.instance.currentUser!;
+      try {
+        final userModel = await _apiClient.getCurrentUser();
+        await _localDataSource.cacheUser(userModel);
+        return Right(userModel.toEntity());
+      } catch (_) {
+        final userModel = await _apiClient.register({
+          'email': firebaseUser.email ?? '',
+          'name': firebaseUser.displayName ?? 'Usuario',
+          'city': '',
+        });
+        await _localDataSource.cacheUser(userModel);
+        return Right(userModel.toEntity());
+      }
+    } on firebase_auth.FirebaseAuthException catch (e) {
+      appLogger.e('Apple sign-in Firebase error: ${e.code}');
+      return Left(AuthFailure(_getAuthErrorMessage(e.code)));
+    } catch (e) {
+      appLogger.e('Apple sign-in error: $e');
+      return Left(ServerFailure('Falha ao fazer login com Apple: $e'));
+    }
+  }
+
+  @override
   Future<String?> getAuthToken() async {
     return await _authRemoteDataSource.getIdToken();
   }
@@ -88,6 +164,10 @@ class AuthRepositoryImpl implements AuthRepository {
     try {
       await _authRemoteDataSource.signOut();
       await _localDataSource.clearCache();
+      // Also sign out of Google
+      try {
+        await GoogleSignIn().signOut();
+      } catch (_) {}
       appLogger.i('User signed out successfully');
       return const Right(null);
     } catch (e) {
@@ -111,7 +191,7 @@ class AuthRepositoryImpl implements AuthRepository {
       return Right(userModel.toEntity());
     } catch (e) {
       appLogger.e('Get current user error: $e');
-      return Left(ServerFailure('Falha ao obter usuário: $e'));
+      return Left(ServerFailure('Falha ao obter usuario: $e'));
     }
   }
 
@@ -123,19 +203,19 @@ class AuthRepositoryImpl implements AuthRepository {
   String _getAuthErrorMessage(String code) {
     switch (code) {
       case 'user-not-found':
-        return 'Usuário não encontrado';
+        return 'Usuario nao encontrado';
       case 'wrong-password':
         return 'Senha incorreta';
       case 'email-already-in-use':
-        return 'Email já cadastrado';
+        return 'Email ja cadastrado';
       case 'weak-password':
         return 'Senha muito fraca';
       case 'invalid-email':
-        return 'Email inválido';
+        return 'Email invalido';
       case 'user-disabled':
-        return 'Usuário desativado';
+        return 'Usuario desativado';
       default:
-        return 'Erro de autenticação';
+        return 'Erro de autenticacao';
     }
   }
 }

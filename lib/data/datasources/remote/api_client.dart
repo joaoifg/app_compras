@@ -5,6 +5,8 @@ import '../../models/user_model.dart';
 import '../../models/product_model.dart';
 import '../../models/price_model.dart';
 import '../../models/supermarket_model.dart';
+import '../../models/shopping_list_model.dart';
+import '../../models/user_score_model.dart';
 
 part 'api_client.g.dart';
 
@@ -74,4 +76,63 @@ abstract class ApiClient {
 
   @GET('/supermarkets/{id}')
   Future<SupermarketModel> getSupermarket(@Path('id') String id);
+
+  // Shopping List endpoints
+  @GET('/shopping-lists')
+  Future<List<ShoppingListModel>> getShoppingLists();
+
+  @POST('/shopping-lists')
+  Future<ShoppingListModel> createShoppingList(
+      @Body() Map<String, dynamic> data);
+
+  @GET('/shopping-lists/{id}')
+  Future<ShoppingListModel> getShoppingListById(@Path('id') String id);
+
+  @PUT('/shopping-lists/{id}')
+  Future<ShoppingListModel> updateShoppingList(
+    @Path('id') String id,
+    @Body() Map<String, dynamic> data,
+  );
+
+  @DELETE('/shopping-lists/{id}')
+  Future<void> deleteShoppingList(@Path('id') String id);
+
+  @POST('/shopping-lists/{listId}/items')
+  Future<Map<String, dynamic>> addItemToShoppingList(
+    @Path('listId') String listId,
+    @Body() Map<String, dynamic> data,
+  );
+
+  @PUT('/shopping-lists/{listId}/items/{itemId}/toggle')
+  Future<Map<String, dynamic>> toggleShoppingListItem(
+    @Path('listId') String listId,
+    @Path('itemId') String itemId,
+  );
+
+  @DELETE('/shopping-lists/{listId}/items/{itemId}')
+  Future<void> deleteShoppingListItem(
+    @Path('listId') String listId,
+    @Path('itemId') String itemId,
+  );
+
+  // Score / Gamification endpoints
+  @GET('/scores/me')
+  Future<UserScoreModel> getMyScore();
+
+  @GET('/scores/leaderboard')
+  Future<List<Map<String, dynamic>>> getLeaderboard(
+    @Query('limit') int? limit,
+  );
+
+  @POST('/scores/add-points')
+  Future<UserScoreModel> addPoints(@Body() Map<String, dynamic> data);
+
+  // Notification endpoints
+  @POST('/notifications/register-token')
+  Future<Map<String, dynamic>> registerNotificationToken(
+      @Body() Map<String, dynamic> data);
+
+  @POST('/notifications/send')
+  Future<Map<String, dynamic>> sendNotification(
+      @Body() Map<String, dynamic> data);
 }

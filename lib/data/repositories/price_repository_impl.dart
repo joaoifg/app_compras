@@ -4,6 +4,7 @@ import '../../core/utils/result.dart';
 import '../../domain/entities/price.dart';
 import '../../domain/repositories/price_repository.dart';
 import '../datasources/remote/api_client.dart';
+import '../models/price_model.dart';
 import '../../core/utils/logger.dart';
 
 class PriceRepositoryImpl implements PriceRepository {
