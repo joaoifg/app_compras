@@ -9,6 +9,7 @@ from ...database import get_db
 from ...schemas.price import PriceCreate, PriceResponse
 from ...models.price import Price
 from ...models.supermarket import Supermarket
+from ...models.store_activity import StoreActivity
 from ..deps import get_current_user_id
 
 router = APIRouter(prefix="/prices")
@@ -20,18 +21,78 @@ async def create_price(
     user_id: str = Depends(get_current_user_id),
     db: Session = Depends(get_db)
 ):
-    """Submit a new price"""
+    """Submit a new price with intelligent validation to prevent sabotage"""
+    # Buscar preços recentes do mesmo produto/mercado (últimos 30 dias)
+    start_date = datetime.utcnow() - timedelta(days=30)
+    recent_prices = db.query(Price).join(Supermarket).filter(
+        Price.product_id == price_data.product_id,
+        Supermarket.id == price_data.supermarket_id,
+        Price.date >= start_date,
+        Price.is_suspicious == False,  # Ignorar preços suspeitos no cálculo
+        Price.needs_review == False,    # Ignorar preços pendentes
+    ).all()
+    
+    is_suspicious = False
+    needs_review = False
+    
+    if recent_prices:
+        # Calcular média e desvio padrão apenas de preços confirmados
+        prices_list = [p.price for p in recent_prices]
+        avg_price = sum(prices_list) / len(prices_list)
+        
+        # Calcular desvio padrão
+        variance = sum((p - avg_price) ** 2 for p in prices_list) / len(prices_list)
+        std_dev = variance ** 0.5
+        
+        # Verificar se preço está muito fora do padrão
+        diff_percent = abs(price_data.price - avg_price) / avg_price if avg_price > 0 else 0
+        
+        # Marcar como suspeito se:
+        # 1. Diferença > 30% da média OU
+        # 2. Diferença > 2 desvios padrão
+        if diff_percent > 0.30 or (std_dev > 0 and abs(price_data.price - avg_price) > 2 * std_dev):
+            is_suspicious = True
+            needs_review = True
+    
     new_price = Price(
         id=str(uuid4()),
         product_id=price_data.product_id,
         supermarket_id=price_data.supermarket_id,
         user_id=user_id,
-        price=price_data.price
+        price=price_data.price,
+        is_suspicious=is_suspicious,
+        needs_review=needs_review,
+        confirmed_count=0 if is_suspicious else 1,  # Se não suspeito, já conta como 1 confirmação
+        rejected_count=0
     )
 
     db.add(new_price)
     db.commit()
     db.refresh(new_price)
+
+    # Criar registro de atividade na loja
+    activity = StoreActivity(
+        id=str(uuid4()),
+        store_id=price_data.supermarket_id,
+        product_id=price_data.product_id,
+        price_id=new_price.id,
+        user_id=user_id,
+        price=price_data.price,
+    )
+    db.add(activity)
+    
+    # Atualizar métricas do supermercado
+    supermarket = db.query(Supermarket).filter(
+        Supermarket.id == price_data.supermarket_id
+    ).first()
+    if supermarket:
+        supermarket.last_activity_at = datetime.utcnow()
+        supermarket.total_prices_count = db.query(Price).filter(
+            Price.supermarket_id == price_data.supermarket_id,
+            Price.is_suspicious == False
+        ).count()
+    
+    db.commit()
 
     return new_price
 

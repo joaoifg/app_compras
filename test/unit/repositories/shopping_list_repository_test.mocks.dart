@@ -3,17 +3,19 @@
 // Do not manually edit this file.
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
-import 'dart:async' as _i9;
+import 'dart:async' as _i10;
 
+import 'package:dio/dio.dart' as _i6;
 import 'package:economizabr/data/datasources/local/shopping_list_local_datasource.dart'
-    as _i10;
-import 'package:economizabr/data/datasources/remote/api_client.dart' as _i8;
+    as _i12;
+import 'package:economizabr/data/datasources/remote/api_client.dart' as _i9;
+import 'package:economizabr/data/models/nearby_supermarket_model.dart' as _i11;
 import 'package:economizabr/data/models/price_model.dart' as _i4;
 import 'package:economizabr/data/models/product_model.dart' as _i3;
-import 'package:economizabr/data/models/shopping_list_model.dart' as _i6;
+import 'package:economizabr/data/models/shopping_list_model.dart' as _i7;
 import 'package:economizabr/data/models/supermarket_model.dart' as _i5;
 import 'package:economizabr/data/models/user_model.dart' as _i2;
-import 'package:economizabr/data/models/user_score_model.dart' as _i7;
+import 'package:economizabr/data/models/user_score_model.dart' as _i8;
 import 'package:mockito/mockito.dart' as _i1;
 
 // ignore_for_file: type=lint
@@ -71,9 +73,8 @@ class _FakeSupermarketModel_3 extends _i1.SmartFake
         );
 }
 
-class _FakeShoppingListModel_4 extends _i1.SmartFake
-    implements _i6.ShoppingListModel {
-  _FakeShoppingListModel_4(
+class _FakeResponse_4<T> extends _i1.SmartFake implements _i6.Response<T> {
+  _FakeResponse_4(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -82,9 +83,20 @@ class _FakeShoppingListModel_4 extends _i1.SmartFake
         );
 }
 
-class _FakeUserScoreModel_5 extends _i1.SmartFake
-    implements _i7.UserScoreModel {
-  _FakeUserScoreModel_5(
+class _FakeShoppingListModel_5 extends _i1.SmartFake
+    implements _i7.ShoppingListModel {
+  _FakeShoppingListModel_5(
+    Object parent,
+    Invocation parentInvocation,
+  ) : super(
+          parent,
+          parentInvocation,
+        );
+}
+
+class _FakeUserScoreModel_6 extends _i1.SmartFake
+    implements _i8.UserScoreModel {
+  _FakeUserScoreModel_6(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -96,92 +108,92 @@ class _FakeUserScoreModel_5 extends _i1.SmartFake
 /// A class which mocks [ApiClient].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockApiClient extends _i1.Mock implements _i8.ApiClient {
+class MockApiClient extends _i1.Mock implements _i9.ApiClient {
   MockApiClient() {
     _i1.throwOnMissingStub(this);
   }
 
   @override
-  _i9.Future<_i2.UserModel> register(Map<String, dynamic>? data) =>
+  _i10.Future<_i2.UserModel> register(Map<String, dynamic>? data) =>
       (super.noSuchMethod(
         Invocation.method(
           #register,
           [data],
         ),
-        returnValue: _i9.Future<_i2.UserModel>.value(_FakeUserModel_0(
+        returnValue: _i10.Future<_i2.UserModel>.value(_FakeUserModel_0(
           this,
           Invocation.method(
             #register,
             [data],
           ),
         )),
-      ) as _i9.Future<_i2.UserModel>);
+      ) as _i10.Future<_i2.UserModel>);
 
   @override
-  _i9.Future<_i2.UserModel> getCurrentUser() => (super.noSuchMethod(
+  _i10.Future<_i2.UserModel> getCurrentUser() => (super.noSuchMethod(
         Invocation.method(
           #getCurrentUser,
           [],
         ),
-        returnValue: _i9.Future<_i2.UserModel>.value(_FakeUserModel_0(
+        returnValue: _i10.Future<_i2.UserModel>.value(_FakeUserModel_0(
           this,
           Invocation.method(
             #getCurrentUser,
             [],
           ),
         )),
-      ) as _i9.Future<_i2.UserModel>);
+      ) as _i10.Future<_i2.UserModel>);
 
   @override
-  _i9.Future<_i2.UserModel> updateCurrentUser(Map<String, dynamic>? data) =>
+  _i10.Future<_i2.UserModel> updateCurrentUser(Map<String, dynamic>? data) =>
       (super.noSuchMethod(
         Invocation.method(
           #updateCurrentUser,
           [data],
         ),
-        returnValue: _i9.Future<_i2.UserModel>.value(_FakeUserModel_0(
+        returnValue: _i10.Future<_i2.UserModel>.value(_FakeUserModel_0(
           this,
           Invocation.method(
             #updateCurrentUser,
             [data],
           ),
         )),
-      ) as _i9.Future<_i2.UserModel>);
+      ) as _i10.Future<_i2.UserModel>);
 
   @override
-  _i9.Future<_i3.ProductModel> createProduct(Map<String, dynamic>? data) =>
+  _i10.Future<_i3.ProductModel> createProduct(Map<String, dynamic>? data) =>
       (super.noSuchMethod(
         Invocation.method(
           #createProduct,
           [data],
         ),
-        returnValue: _i9.Future<_i3.ProductModel>.value(_FakeProductModel_1(
+        returnValue: _i10.Future<_i3.ProductModel>.value(_FakeProductModel_1(
           this,
           Invocation.method(
             #createProduct,
             [data],
           ),
         )),
-      ) as _i9.Future<_i3.ProductModel>);
+      ) as _i10.Future<_i3.ProductModel>);
 
   @override
-  _i9.Future<_i3.ProductModel> getProductByBarcode(String? barcode) =>
+  _i10.Future<_i3.ProductModel> getProductByBarcode(String? barcode) =>
       (super.noSuchMethod(
         Invocation.method(
           #getProductByBarcode,
           [barcode],
         ),
-        returnValue: _i9.Future<_i3.ProductModel>.value(_FakeProductModel_1(
+        returnValue: _i10.Future<_i3.ProductModel>.value(_FakeProductModel_1(
           this,
           Invocation.method(
             #getProductByBarcode,
             [barcode],
           ),
         )),
-      ) as _i9.Future<_i3.ProductModel>);
+      ) as _i10.Future<_i3.ProductModel>);
 
   @override
-  _i9.Future<List<_i3.ProductModel>> searchProducts(
+  _i10.Future<List<_i3.ProductModel>> searchProducts(
     String? query,
     int? limit,
   ) =>
@@ -194,42 +206,42 @@ class MockApiClient extends _i1.Mock implements _i8.ApiClient {
           ],
         ),
         returnValue:
-            _i9.Future<List<_i3.ProductModel>>.value(<_i3.ProductModel>[]),
-      ) as _i9.Future<List<_i3.ProductModel>>);
+            _i10.Future<List<_i3.ProductModel>>.value(<_i3.ProductModel>[]),
+      ) as _i10.Future<List<_i3.ProductModel>>);
 
   @override
-  _i9.Future<_i3.ProductModel> getProduct(String? id) => (super.noSuchMethod(
+  _i10.Future<_i3.ProductModel> getProduct(String? id) => (super.noSuchMethod(
         Invocation.method(
           #getProduct,
           [id],
         ),
-        returnValue: _i9.Future<_i3.ProductModel>.value(_FakeProductModel_1(
+        returnValue: _i10.Future<_i3.ProductModel>.value(_FakeProductModel_1(
           this,
           Invocation.method(
             #getProduct,
             [id],
           ),
         )),
-      ) as _i9.Future<_i3.ProductModel>);
+      ) as _i10.Future<_i3.ProductModel>);
 
   @override
-  _i9.Future<_i4.PriceModel> createPrice(Map<String, dynamic>? data) =>
+  _i10.Future<_i4.PriceModel> createPrice(Map<String, dynamic>? data) =>
       (super.noSuchMethod(
         Invocation.method(
           #createPrice,
           [data],
         ),
-        returnValue: _i9.Future<_i4.PriceModel>.value(_FakePriceModel_2(
+        returnValue: _i10.Future<_i4.PriceModel>.value(_FakePriceModel_2(
           this,
           Invocation.method(
             #createPrice,
             [data],
           ),
         )),
-      ) as _i9.Future<_i4.PriceModel>);
+      ) as _i10.Future<_i4.PriceModel>);
 
   @override
-  _i9.Future<List<_i4.PriceModel>> getPriceHistory(
+  _i10.Future<List<_i4.PriceModel>> getPriceHistory(
     String? productId,
     String? city,
     int? days,
@@ -243,11 +255,12 @@ class MockApiClient extends _i1.Mock implements _i8.ApiClient {
             days,
           ],
         ),
-        returnValue: _i9.Future<List<_i4.PriceModel>>.value(<_i4.PriceModel>[]),
-      ) as _i9.Future<List<_i4.PriceModel>>);
+        returnValue:
+            _i10.Future<List<_i4.PriceModel>>.value(<_i4.PriceModel>[]),
+      ) as _i10.Future<List<_i4.PriceModel>>);
 
   @override
-  _i9.Future<List<Map<String, dynamic>>> comparePrices(
+  _i10.Future<List<Map<String, dynamic>>> comparePrices(
     String? productId,
     String? city,
   ) =>
@@ -259,12 +272,12 @@ class MockApiClient extends _i1.Mock implements _i8.ApiClient {
             city,
           ],
         ),
-        returnValue: _i9.Future<List<Map<String, dynamic>>>.value(
+        returnValue: _i10.Future<List<Map<String, dynamic>>>.value(
             <Map<String, dynamic>>[]),
-      ) as _i9.Future<List<Map<String, dynamic>>>);
+      ) as _i10.Future<List<Map<String, dynamic>>>);
 
   @override
-  _i9.Future<Map<String, dynamic>> getLowestPrice(
+  _i10.Future<Map<String, dynamic>> getLowestPrice(
     String? productId,
     String? city,
     int? days,
@@ -279,11 +292,11 @@ class MockApiClient extends _i1.Mock implements _i8.ApiClient {
           ],
         ),
         returnValue:
-            _i9.Future<Map<String, dynamic>>.value(<String, dynamic>{}),
-      ) as _i9.Future<Map<String, dynamic>>);
+            _i10.Future<Map<String, dynamic>>.value(<String, dynamic>{}),
+      ) as _i10.Future<Map<String, dynamic>>);
 
   @override
-  _i9.Future<_i5.SupermarketModel> createSupermarket(
+  _i10.Future<_i5.SupermarketModel> createSupermarket(
           Map<String, dynamic>? data) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -291,17 +304,17 @@ class MockApiClient extends _i1.Mock implements _i8.ApiClient {
           [data],
         ),
         returnValue:
-            _i9.Future<_i5.SupermarketModel>.value(_FakeSupermarketModel_3(
+            _i10.Future<_i5.SupermarketModel>.value(_FakeSupermarketModel_3(
           this,
           Invocation.method(
             #createSupermarket,
             [data],
           ),
         )),
-      ) as _i9.Future<_i5.SupermarketModel>);
+      ) as _i10.Future<_i5.SupermarketModel>);
 
   @override
-  _i9.Future<List<_i5.SupermarketModel>> listSupermarkets(
+  _i10.Future<List<_i5.SupermarketModel>> listSupermarkets(
     String? city,
     int? limit,
   ) =>
@@ -313,40 +326,109 @@ class MockApiClient extends _i1.Mock implements _i8.ApiClient {
             limit,
           ],
         ),
-        returnValue: _i9.Future<List<_i5.SupermarketModel>>.value(
+        returnValue: _i10.Future<List<_i5.SupermarketModel>>.value(
             <_i5.SupermarketModel>[]),
-      ) as _i9.Future<List<_i5.SupermarketModel>>);
+      ) as _i10.Future<List<_i5.SupermarketModel>>);
 
   @override
-  _i9.Future<_i5.SupermarketModel> getSupermarket(String? id) =>
+  _i10.Future<_i5.SupermarketModel> getSupermarket(String? id) =>
       (super.noSuchMethod(
         Invocation.method(
           #getSupermarket,
           [id],
         ),
         returnValue:
-            _i9.Future<_i5.SupermarketModel>.value(_FakeSupermarketModel_3(
+            _i10.Future<_i5.SupermarketModel>.value(_FakeSupermarketModel_3(
           this,
           Invocation.method(
             #getSupermarket,
             [id],
           ),
         )),
-      ) as _i9.Future<_i5.SupermarketModel>);
+      ) as _i10.Future<_i5.SupermarketModel>);
 
   @override
-  _i9.Future<List<_i6.ShoppingListModel>> getShoppingLists() =>
+  _i10.Future<List<_i11.NearbySupermarketModel>> getNearbySupermarkets(
+    double? lat,
+    double? lng, {
+    double? radius,
+    String? sort,
+  }) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #getNearbySupermarkets,
+          [
+            lat,
+            lng,
+          ],
+          {
+            #radius: radius,
+            #sort: sort,
+          },
+        ),
+        returnValue: _i10.Future<List<_i11.NearbySupermarketModel>>.value(
+            <_i11.NearbySupermarketModel>[]),
+      ) as _i10.Future<List<_i11.NearbySupermarketModel>>);
+
+  @override
+  _i10.Future<List<_i11.NearbySupermarketModel>> getSupermarketsForMe({
+    String? city,
+    double? lat,
+    double? lng,
+    double? radius,
+    String? sort,
+  }) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #getSupermarketsForMe,
+          [],
+          {
+            #city: city,
+            #lat: lat,
+            #lng: lng,
+            #radius: radius,
+            #sort: sort,
+          },
+        ),
+        returnValue: _i10.Future<List<_i11.NearbySupermarketModel>>.value(
+            <_i11.NearbySupermarketModel>[]),
+      ) as _i10.Future<List<_i11.NearbySupermarketModel>>);
+
+  @override
+  _i10.Future<_i6.Response<dynamic>> getSupermarketActivity(
+    String? id, {
+    int? hours,
+  }) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #getSupermarketActivity,
+          [id],
+          {#hours: hours},
+        ),
+        returnValue:
+            _i10.Future<_i6.Response<dynamic>>.value(_FakeResponse_4<dynamic>(
+          this,
+          Invocation.method(
+            #getSupermarketActivity,
+            [id],
+            {#hours: hours},
+          ),
+        )),
+      ) as _i10.Future<_i6.Response<dynamic>>);
+
+  @override
+  _i10.Future<List<_i7.ShoppingListModel>> getShoppingLists() =>
       (super.noSuchMethod(
         Invocation.method(
           #getShoppingLists,
           [],
         ),
-        returnValue: _i9.Future<List<_i6.ShoppingListModel>>.value(
-            <_i6.ShoppingListModel>[]),
-      ) as _i9.Future<List<_i6.ShoppingListModel>>);
+        returnValue: _i10.Future<List<_i7.ShoppingListModel>>.value(
+            <_i7.ShoppingListModel>[]),
+      ) as _i10.Future<List<_i7.ShoppingListModel>>);
 
   @override
-  _i9.Future<_i6.ShoppingListModel> createShoppingList(
+  _i10.Future<_i7.ShoppingListModel> createShoppingList(
           Map<String, dynamic>? data) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -354,34 +436,34 @@ class MockApiClient extends _i1.Mock implements _i8.ApiClient {
           [data],
         ),
         returnValue:
-            _i9.Future<_i6.ShoppingListModel>.value(_FakeShoppingListModel_4(
+            _i10.Future<_i7.ShoppingListModel>.value(_FakeShoppingListModel_5(
           this,
           Invocation.method(
             #createShoppingList,
             [data],
           ),
         )),
-      ) as _i9.Future<_i6.ShoppingListModel>);
+      ) as _i10.Future<_i7.ShoppingListModel>);
 
   @override
-  _i9.Future<_i6.ShoppingListModel> getShoppingListById(String? id) =>
+  _i10.Future<_i7.ShoppingListModel> getShoppingListById(String? id) =>
       (super.noSuchMethod(
         Invocation.method(
           #getShoppingListById,
           [id],
         ),
         returnValue:
-            _i9.Future<_i6.ShoppingListModel>.value(_FakeShoppingListModel_4(
+            _i10.Future<_i7.ShoppingListModel>.value(_FakeShoppingListModel_5(
           this,
           Invocation.method(
             #getShoppingListById,
             [id],
           ),
         )),
-      ) as _i9.Future<_i6.ShoppingListModel>);
+      ) as _i10.Future<_i7.ShoppingListModel>);
 
   @override
-  _i9.Future<_i6.ShoppingListModel> updateShoppingList(
+  _i10.Future<_i7.ShoppingListModel> updateShoppingList(
     String? id,
     Map<String, dynamic>? data,
   ) =>
@@ -394,7 +476,7 @@ class MockApiClient extends _i1.Mock implements _i8.ApiClient {
           ],
         ),
         returnValue:
-            _i9.Future<_i6.ShoppingListModel>.value(_FakeShoppingListModel_4(
+            _i10.Future<_i7.ShoppingListModel>.value(_FakeShoppingListModel_5(
           this,
           Invocation.method(
             #updateShoppingList,
@@ -404,20 +486,20 @@ class MockApiClient extends _i1.Mock implements _i8.ApiClient {
             ],
           ),
         )),
-      ) as _i9.Future<_i6.ShoppingListModel>);
+      ) as _i10.Future<_i7.ShoppingListModel>);
 
   @override
-  _i9.Future<void> deleteShoppingList(String? id) => (super.noSuchMethod(
+  _i10.Future<void> deleteShoppingList(String? id) => (super.noSuchMethod(
         Invocation.method(
           #deleteShoppingList,
           [id],
         ),
-        returnValue: _i9.Future<void>.value(),
-        returnValueForMissingStub: _i9.Future<void>.value(),
-      ) as _i9.Future<void>);
+        returnValue: _i10.Future<void>.value(),
+        returnValueForMissingStub: _i10.Future<void>.value(),
+      ) as _i10.Future<void>);
 
   @override
-  _i9.Future<Map<String, dynamic>> addItemToShoppingList(
+  _i10.Future<Map<String, dynamic>> addItemToShoppingList(
     String? listId,
     Map<String, dynamic>? data,
   ) =>
@@ -430,11 +512,30 @@ class MockApiClient extends _i1.Mock implements _i8.ApiClient {
           ],
         ),
         returnValue:
-            _i9.Future<Map<String, dynamic>>.value(<String, dynamic>{}),
-      ) as _i9.Future<Map<String, dynamic>>);
+            _i10.Future<Map<String, dynamic>>.value(<String, dynamic>{}),
+      ) as _i10.Future<Map<String, dynamic>>);
 
   @override
-  _i9.Future<Map<String, dynamic>> toggleShoppingListItem(
+  _i10.Future<Map<String, dynamic>> updateShoppingListItem(
+    String? listId,
+    String? itemId,
+    Map<String, dynamic>? data,
+  ) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #updateShoppingListItem,
+          [
+            listId,
+            itemId,
+            data,
+          ],
+        ),
+        returnValue:
+            _i10.Future<Map<String, dynamic>>.value(<String, dynamic>{}),
+      ) as _i10.Future<Map<String, dynamic>>);
+
+  @override
+  _i10.Future<Map<String, dynamic>> toggleShoppingListItem(
     String? listId,
     String? itemId,
   ) =>
@@ -447,11 +548,11 @@ class MockApiClient extends _i1.Mock implements _i8.ApiClient {
           ],
         ),
         returnValue:
-            _i9.Future<Map<String, dynamic>>.value(<String, dynamic>{}),
-      ) as _i9.Future<Map<String, dynamic>>);
+            _i10.Future<Map<String, dynamic>>.value(<String, dynamic>{}),
+      ) as _i10.Future<Map<String, dynamic>>);
 
   @override
-  _i9.Future<void> deleteShoppingListItem(
+  _i10.Future<void> deleteShoppingListItem(
     String? listId,
     String? itemId,
   ) =>
@@ -463,54 +564,73 @@ class MockApiClient extends _i1.Mock implements _i8.ApiClient {
             itemId,
           ],
         ),
-        returnValue: _i9.Future<void>.value(),
-        returnValueForMissingStub: _i9.Future<void>.value(),
-      ) as _i9.Future<void>);
+        returnValue: _i10.Future<void>.value(),
+        returnValueForMissingStub: _i10.Future<void>.value(),
+      ) as _i10.Future<void>);
 
   @override
-  _i9.Future<_i7.UserScoreModel> getMyScore() => (super.noSuchMethod(
+  _i10.Future<Map<String, dynamic>> getBestMarketForList(
+    String? listId,
+    String? city,
+  ) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #getBestMarketForList,
+          [
+            listId,
+            city,
+          ],
+        ),
+        returnValue:
+            _i10.Future<Map<String, dynamic>>.value(<String, dynamic>{}),
+      ) as _i10.Future<Map<String, dynamic>>);
+
+  @override
+  _i10.Future<_i8.UserScoreModel> getMyScore() => (super.noSuchMethod(
         Invocation.method(
           #getMyScore,
           [],
         ),
-        returnValue: _i9.Future<_i7.UserScoreModel>.value(_FakeUserScoreModel_5(
+        returnValue:
+            _i10.Future<_i8.UserScoreModel>.value(_FakeUserScoreModel_6(
           this,
           Invocation.method(
             #getMyScore,
             [],
           ),
         )),
-      ) as _i9.Future<_i7.UserScoreModel>);
+      ) as _i10.Future<_i8.UserScoreModel>);
 
   @override
-  _i9.Future<List<Map<String, dynamic>>> getLeaderboard(int? limit) =>
+  _i10.Future<List<Map<String, dynamic>>> getLeaderboard(int? limit) =>
       (super.noSuchMethod(
         Invocation.method(
           #getLeaderboard,
           [limit],
         ),
-        returnValue: _i9.Future<List<Map<String, dynamic>>>.value(
+        returnValue: _i10.Future<List<Map<String, dynamic>>>.value(
             <Map<String, dynamic>>[]),
-      ) as _i9.Future<List<Map<String, dynamic>>>);
+      ) as _i10.Future<List<Map<String, dynamic>>>);
 
   @override
-  _i9.Future<_i7.UserScoreModel> addPoints(Map<String, dynamic>? data) =>
+  _i10.Future<_i8.UserScoreModel> addPoints(Map<String, dynamic>? data) =>
       (super.noSuchMethod(
         Invocation.method(
           #addPoints,
           [data],
         ),
-        returnValue: _i9.Future<_i7.UserScoreModel>.value(_FakeUserScoreModel_5(
+        returnValue:
+            _i10.Future<_i8.UserScoreModel>.value(_FakeUserScoreModel_6(
           this,
           Invocation.method(
             #addPoints,
             [data],
           ),
         )),
-      ) as _i9.Future<_i7.UserScoreModel>);
+      ) as _i10.Future<_i8.UserScoreModel>);
 
   @override
-  _i9.Future<Map<String, dynamic>> registerNotificationToken(
+  _i10.Future<Map<String, dynamic>> registerNotificationToken(
           Map<String, dynamic>? data) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -518,11 +638,11 @@ class MockApiClient extends _i1.Mock implements _i8.ApiClient {
           [data],
         ),
         returnValue:
-            _i9.Future<Map<String, dynamic>>.value(<String, dynamic>{}),
-      ) as _i9.Future<Map<String, dynamic>>);
+            _i10.Future<Map<String, dynamic>>.value(<String, dynamic>{}),
+      ) as _i10.Future<Map<String, dynamic>>);
 
   @override
-  _i9.Future<Map<String, dynamic>> sendNotification(
+  _i10.Future<Map<String, dynamic>> sendNotification(
           Map<String, dynamic>? data) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -530,69 +650,69 @@ class MockApiClient extends _i1.Mock implements _i8.ApiClient {
           [data],
         ),
         returnValue:
-            _i9.Future<Map<String, dynamic>>.value(<String, dynamic>{}),
-      ) as _i9.Future<Map<String, dynamic>>);
+            _i10.Future<Map<String, dynamic>>.value(<String, dynamic>{}),
+      ) as _i10.Future<Map<String, dynamic>>);
 }
 
 /// A class which mocks [ShoppingListLocalDataSource].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockShoppingListLocalDataSource extends _i1.Mock
-    implements _i10.ShoppingListLocalDataSource {
+    implements _i12.ShoppingListLocalDataSource {
   MockShoppingListLocalDataSource() {
     _i1.throwOnMissingStub(this);
   }
 
   @override
-  _i9.Future<void> cacheShoppingLists(List<_i6.ShoppingListModel>? lists) =>
+  _i10.Future<void> cacheShoppingLists(List<_i7.ShoppingListModel>? lists) =>
       (super.noSuchMethod(
         Invocation.method(
           #cacheShoppingLists,
           [lists],
         ),
-        returnValue: _i9.Future<void>.value(),
-        returnValueForMissingStub: _i9.Future<void>.value(),
-      ) as _i9.Future<void>);
+        returnValue: _i10.Future<void>.value(),
+        returnValueForMissingStub: _i10.Future<void>.value(),
+      ) as _i10.Future<void>);
 
   @override
-  _i9.Future<List<_i6.ShoppingListModel>> getCachedShoppingLists() =>
+  _i10.Future<List<_i7.ShoppingListModel>> getCachedShoppingLists() =>
       (super.noSuchMethod(
         Invocation.method(
           #getCachedShoppingLists,
           [],
         ),
-        returnValue: _i9.Future<List<_i6.ShoppingListModel>>.value(
-            <_i6.ShoppingListModel>[]),
-      ) as _i9.Future<List<_i6.ShoppingListModel>>);
+        returnValue: _i10.Future<List<_i7.ShoppingListModel>>.value(
+            <_i7.ShoppingListModel>[]),
+      ) as _i10.Future<List<_i7.ShoppingListModel>>);
 
   @override
-  _i9.Future<void> cacheShoppingList(_i6.ShoppingListModel? list) =>
+  _i10.Future<void> cacheShoppingList(_i7.ShoppingListModel? list) =>
       (super.noSuchMethod(
         Invocation.method(
           #cacheShoppingList,
           [list],
         ),
-        returnValue: _i9.Future<void>.value(),
-        returnValueForMissingStub: _i9.Future<void>.value(),
-      ) as _i9.Future<void>);
+        returnValue: _i10.Future<void>.value(),
+        returnValueForMissingStub: _i10.Future<void>.value(),
+      ) as _i10.Future<void>);
 
   @override
-  _i9.Future<void> deleteShoppingList(String? id) => (super.noSuchMethod(
+  _i10.Future<void> deleteShoppingList(String? id) => (super.noSuchMethod(
         Invocation.method(
           #deleteShoppingList,
           [id],
         ),
-        returnValue: _i9.Future<void>.value(),
-        returnValueForMissingStub: _i9.Future<void>.value(),
-      ) as _i9.Future<void>);
+        returnValue: _i10.Future<void>.value(),
+        returnValueForMissingStub: _i10.Future<void>.value(),
+      ) as _i10.Future<void>);
 
   @override
-  _i9.Future<_i6.ShoppingListModel?> getShoppingListById(String? id) =>
+  _i10.Future<_i7.ShoppingListModel?> getShoppingListById(String? id) =>
       (super.noSuchMethod(
         Invocation.method(
           #getShoppingListById,
           [id],
         ),
-        returnValue: _i9.Future<_i6.ShoppingListModel?>.value(),
-      ) as _i9.Future<_i6.ShoppingListModel?>);
+        returnValue: _i10.Future<_i7.ShoppingListModel?>.value(),
+      ) as _i10.Future<_i7.ShoppingListModel?>);
 }

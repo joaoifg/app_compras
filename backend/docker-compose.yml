@@ -1,6 +1,5 @@
-version: '3.8'
-
 # Docker Compose para DESENVOLVIMENTO
+# Nota: 'version' foi removido pois é obsoleto nas versões mais novas do Docker Compose
 # Use: docker-compose up
 # Para produção, use: docker-compose -f docker-compose.prod.yml up
 

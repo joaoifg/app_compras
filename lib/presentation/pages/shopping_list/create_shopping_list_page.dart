@@ -35,6 +35,9 @@ class _CreateShoppingListPageState
     setState(() => _isLoading = false);
 
     if (success && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Lista criada')),
+      );
       context.pop();
     } else if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(

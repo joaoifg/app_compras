@@ -1,13 +1,22 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 class AppConstants {
   // App Info
   static const String appName = 'EconomizaBR';
   static const String appTagline = 'Seu analista inteligente de supermercado';
-  
-  // API
+
+  // API base URL: localhost when on web (Chrome), 10.0.2.2 when on Android emulator
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://10.0.2.2:8000/api/v1', // Android emulator localhost
+    defaultValue: 'http://10.0.2.2:8000/api/v1',
   );
+
+  /// URL da API conforme a plataforma (web = localhost, mobile = 10.0.2.2 para emulador).
+  static String get apiBaseUrl {
+    const envUrl = String.fromEnvironment('API_BASE_URL', defaultValue: '');
+    if (envUrl.isNotEmpty) return envUrl;
+    return kIsWeb ? 'http://localhost:8000/api/v1' : 'http://10.0.2.2:8000/api/v1';
+  }
   
   // Storage Keys
   static const String tokenKey = 'auth_token';

@@ -14,6 +14,7 @@ abstract class AuthRepository {
   FutureResult<User> signInWithApple();
   FutureResult<void> signOut();
   FutureResult<User> getCurrentUser();
+  FutureResult<User> updateProfile({String? name, String? city});
   Future<String?> getAuthToken();
   Stream<bool> get authStateChanges;
 }

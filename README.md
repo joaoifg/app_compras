@@ -10,9 +10,10 @@ Este projeto está **95% completo** e pronto para testes! Backend FastAPI + Flut
 
 Toda a documentação do projeto está organizada na pasta [`docs/`](./docs/):
 
-- **[O Que Já Foi Feito](./docs/O_QUE_JA_FOI_FEITO.md)** - Lista completa de funcionalidades implementadas
-- **[Sugestões de Melhorias](./docs/SUGESTOES_MELHORIAS.md)** - Melhorias e incrementos sugeridos
-- **[Resumo da Implementação](./docs/IMPLEMENTATION_SUMMARY.md)** - Resumo executivo do projeto
+- **[🚀 Passo a Passo Rápido](./docs/PASSO_A_PASSO_RAPIDO.md)** ⭐ **COMECE AQUI** - Guia rápido para rodar o projeto
+- **[Como Rodar (Guia Completo)](./docs/COMO_RODAR.md)** - Passo a passo detalhado com troubleshooting
+- **[Funcionalidades Implementadas](./docs/FUNCIONALIDADES_IMPLEMENTADAS.md)** - Lista completa do que foi criado
+- **[Guia Publicação Stores](./docs/GUIA_PUBLICACAO_STORES.md)** - Como publicar na Google Play e App Store
 - **[Análise DevOps/Infra/Sustentação](./docs/DEVOPS_INFRA_ANALISE.md)** - Análise completa de infraestrutura e DevOps
 - **[Resumo Melhorias Docker](./docs/RESUMO_MELHORIAS_DOCKER.md)** - Melhorias implementadas no Docker
 

@@ -32,7 +32,7 @@ final userProvider = FutureProvider<User?>((ref) async {
   final result = await ref.read(authRepositoryProvider).getCurrentUser();
 
   return result.fold(
-    (failure) => null,
+    (failure) => throw Exception(failure.message),
     (user) => user,
   );
 });

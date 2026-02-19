@@ -180,6 +180,34 @@ class MockAuthRepository extends _i1.Mock implements _i3.AuthRepository {
       ) as _i4.Future<_i2.Either<_i5.Failure, _i6.User>>);
 
   @override
+  _i4.Future<_i2.Either<_i5.Failure, _i6.User>> updateProfile({
+    String? name,
+    String? city,
+  }) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #updateProfile,
+          [],
+          {
+            #name: name,
+            #city: city,
+          },
+        ),
+        returnValue: _i4.Future<_i2.Either<_i5.Failure, _i6.User>>.value(
+            _FakeEither_0<_i5.Failure, _i6.User>(
+          this,
+          Invocation.method(
+            #updateProfile,
+            [],
+            {
+              #name: name,
+              #city: city,
+            },
+          ),
+        )),
+      ) as _i4.Future<_i2.Either<_i5.Failure, _i6.User>>);
+
+  @override
   _i4.Future<String?> getAuthToken() => (super.noSuchMethod(
         Invocation.method(
           #getAuthToken,

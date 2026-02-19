@@ -14,5 +14,11 @@ abstract class ShoppingListRepository {
     double? price,
   });
   FutureResult<ShoppingListItem> toggleItem(String listId, String itemId);
+  FutureResult<ShoppingListItem> updateItem(
+    String listId,
+    String itemId, {
+    double? quantity,
+    double? price,
+  });
   FutureResult<void> deleteItem(String listId, String itemId);
 }

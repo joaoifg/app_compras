@@ -5,6 +5,7 @@ import '../../models/user_model.dart';
 import '../../models/product_model.dart';
 import '../../models/price_model.dart';
 import '../../models/supermarket_model.dart';
+import '../../models/nearby_supermarket_model.dart';
 import '../../models/shopping_list_model.dart';
 import '../../models/user_score_model.dart';
 
@@ -77,6 +78,36 @@ abstract class ApiClient {
   @GET('/supermarkets/{id}')
   Future<SupermarketModel> getSupermarket(@Path('id') String id);
 
+  @GET('/supermarkets/nearby')
+  Future<List<NearbySupermarketModel>> getNearbySupermarkets(
+    @Query('lat') double lat,
+    @Query('lng') double lng, {
+    @Query('radius') double? radius,
+    @Query('sort') String? sort,
+  });
+
+  @GET('/supermarkets/for-me')
+  Future<List<NearbySupermarketModel>> getSupermarketsForMe({
+    @Query('city') String? city,
+    @Query('lat') double? lat,
+    @Query('lng') double? lng,
+    @Query('radius') double? radius,
+    @Query('sort') String? sort,
+  });
+
+  @GET('/supermarkets/{id}/promotions')
+  Future<List<Map<String, dynamic>>> getStorePromotions(
+    @Path('id') String id,
+    @Query('city') String city, {
+    @Query('days') int? days,
+  });
+
+  @GET('/supermarkets/{id}/activity')
+  Future<Response<dynamic>> getSupermarketActivity(
+    @Path('id') String id, {
+    @Query('hours') int? hours,
+  });
+
   // Shopping List endpoints
   @GET('/shopping-lists')
   Future<List<ShoppingListModel>> getShoppingLists();
@@ -103,6 +134,13 @@ abstract class ApiClient {
     @Body() Map<String, dynamic> data,
   );
 
+  @PUT('/shopping-lists/{listId}/items/{itemId}')
+  Future<Map<String, dynamic>> updateShoppingListItem(
+    @Path('listId') String listId,
+    @Path('itemId') String itemId,
+    @Body() Map<String, dynamic> data,
+  );
+
   @PUT('/shopping-lists/{listId}/items/{itemId}/toggle')
   Future<Map<String, dynamic>> toggleShoppingListItem(
     @Path('listId') String listId,
@@ -113,6 +151,12 @@ abstract class ApiClient {
   Future<void> deleteShoppingListItem(
     @Path('listId') String listId,
     @Path('itemId') String itemId,
+  );
+
+  @GET('/shopping-lists/{listId}/best-market')
+  Future<Map<String, dynamic>> getBestMarketForList(
+    @Path('listId') String listId,
+    @Query('city') String city,
   );
 
   // Score / Gamification endpoints

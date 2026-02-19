@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pip install:*)",
+      "Bash(DATABASE_URL=\"sqlite:///./test.db\" SECRET_KEY=\"test-secret-key-for-testing\" python -m pytest:*)",
+      "Bash(flutter pub get:*)",
+      "Bash(dart run:*)",
+      "Bash(flutter analyze:*)",
+      "Bash(git add:*)",
+      "Bash(docker exec:*)",
+      "Bash(curl:*)",
+      "Bash(python -c:*)",
+      "mcp__ide__getDiagnostics"
+    ]
+  }
+}

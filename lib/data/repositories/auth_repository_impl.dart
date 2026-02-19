@@ -1,5 +1,7 @@
 import 'package:dartz/dartz.dart';
+import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:google_sign_in/google_sign_in.dart';
 import '../../core/errors/failures.dart';
 import '../../core/utils/result.dart';
@@ -80,10 +82,16 @@ class AuthRepositoryImpl implements AuthRepository {
     }
   }
 
+  /// Web Client ID (Firebase Console → Authentication → Sign-in method → Google)
+  static const _webClientId =
+      '1071030284537-f0k6bm9kqch3akks2o7ja96uvsbrjg9d.apps.googleusercontent.com';
+
   @override
   FutureResult<User> signInWithGoogle() async {
     try {
-      final googleSignIn = GoogleSignIn();
+      final googleSignIn = GoogleSignIn(
+        clientId: kIsWeb ? _webClientId : null,
+      );
       final googleUser = await googleSignIn.signIn();
       if (googleUser == null) {
         return Left(AuthFailure('Login com Google cancelado'));
@@ -119,6 +127,26 @@ class AuthRepositoryImpl implements AuthRepository {
     } catch (e) {
       appLogger.e('Google sign-in error: $e');
       return Left(ServerFailure('Falha ao fazer login com Google: $e'));
+    }
+  }
+
+  @override
+  FutureResult<User> updateProfile({String? name, String? city}) async {
+    try {
+      final current = await _apiClient.getCurrentUser();
+      final body = <String, dynamic>{
+        'email': current.email,
+        'name': name ?? current.name,
+        'city': city ?? current.city,
+      };
+      if (current.cpf != null) body['cpf'] = current.cpf;
+      final userModel = await _apiClient.updateCurrentUser(body);
+      final user = userModel.toEntity();
+      await _localDataSource.cacheUser(userModel);
+      return Right(user);
+    } catch (e) {
+      appLogger.e('Update profile error: $e');
+      return Left(ServerFailure('Falha ao atualizar perfil: $e'));
     }
   }
 
@@ -186,9 +214,36 @@ class AuthRepositoryImpl implements AuthRepository {
       }
 
       // Fetch from backend
-      final userModel = await _apiClient.getCurrentUser();
-      await _localDataSource.cacheUser(userModel);
-      return Right(userModel.toEntity());
+      try {
+        final userModel = await _apiClient.getCurrentUser();
+        await _localDataSource.cacheUser(userModel);
+        return Right(userModel.toEntity());
+      } on DioException catch (e) {
+        // 404 = user not in DB yet (e.g. first login with Google) -> register
+        if (e.response?.statusCode == 404) {
+          final firebaseUser = firebase_auth.FirebaseAuth.instance.currentUser;
+          if (firebaseUser != null) {
+            final email = firebaseUser.email?.trim();
+            if (email == null || email.isEmpty) {
+              appLogger.e('Firebase user has no email, cannot register');
+              return Left(ServerFailure('Email nao disponivel. Tente fazer logout e login novamente.'));
+            }
+            try {
+              final userModel = await _apiClient.register({
+                'email': email,
+                'name': firebaseUser.displayName?.trim() ?? 'Usuario',
+                'city': '',
+              });
+              await _localDataSource.cacheUser(userModel);
+              return Right(userModel.toEntity());
+            } catch (regErr) {
+              appLogger.e('Register after 404 failed: $regErr');
+              rethrow;
+            }
+          }
+        }
+        rethrow;
+      }
     } catch (e) {
       appLogger.e('Get current user error: $e');
       return Left(ServerFailure('Falha ao obter usuario: $e'));

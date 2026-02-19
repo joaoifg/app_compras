@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../providers/auth_providers.dart';
+import '../../../core/widgets/city_selector_dialog.dart';
 
 class RegisterPage extends ConsumerStatefulWidget {
   const RegisterPage({super.key});
@@ -17,8 +18,8 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  final _cityController = TextEditingController();
   final _cpfController = TextEditingController();
+  String? _selectedCity;
   bool _obscurePassword = true;
 
   @override
@@ -26,7 +27,6 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
-    _cityController.dispose();
     _cpfController.dispose();
     super.dispose();
   }
@@ -38,7 +38,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
           email: _emailController.text.trim(),
           password: _passwordController.text,
           name: _nameController.text.trim(),
-          city: _cityController.text.trim(),
+          city: _selectedCity ?? '',
           cpf: _cpfController.text.trim().isEmpty
               ? null
               : _cpfController.text.trim(),
@@ -137,18 +137,43 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                 ),
                 const SizedBox(height: 16),
 
-                // City Field
-                TextFormField(
-                  controller: _cityController,
-                  decoration: const InputDecoration(
-                    labelText: 'Cidade',
-                    prefixIcon: Icon(Icons.location_city),
-                  ),
+                // City Field (selector)
+                FormField<String>(
+                  initialValue: _selectedCity,
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Digite sua cidade';
+                      return 'Selecione sua cidade';
                     }
                     return null;
+                  },
+                  builder: (field) {
+                    return InkWell(
+                      onTap: () async {
+                        final selected = await showCitySelectorDialog(
+                          context,
+                          currentCity: _selectedCity,
+                        );
+                        if (selected != null) {
+                          setState(() => _selectedCity = selected);
+                          field.didChange(selected);
+                        }
+                      },
+                      child: InputDecorator(
+                        decoration: InputDecoration(
+                          labelText: 'Cidade',
+                          prefixIcon: const Icon(Icons.location_city),
+                          errorText: field.errorText,
+                        ),
+                        child: Text(
+                          _selectedCity ?? 'Selecione sua cidade',
+                          style: TextStyle(
+                            color: _selectedCity != null
+                                ? null
+                                : Theme.of(context).hintColor,
+                          ),
+                        ),
+                      ),
+                    );
                   },
                 ),
                 const SizedBox(height: 16),

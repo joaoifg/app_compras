@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "1071030284537",
+    "project_id": "appcompras-62bc1",
+    "storage_bucket": "appcompras-62bc1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1071030284537:android:8d2781e8cc9f52f351f228",
+        "android_client_info": {
+          "package_name": "com.economizabr.economizabr"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1071030284537-f0k6bm9kqch3akks2o7ja96uvsbrjg9d.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD1UKvr_J7NQvfrFiE_czAge95GXziln3A"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1071030284537-f0k6bm9kqch3akks2o7ja96uvsbrjg9d.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,5 +1,6 @@
 from pydantic import BaseModel
 from datetime import datetime
+from typing import Optional
 
 
 class PriceCreate(BaseModel):
@@ -15,6 +16,10 @@ class PriceResponse(BaseModel):
     user_id: str
     price: float
     date: datetime
+    is_suspicious: bool = False
+    needs_review: bool = False
+    confirmed_count: int = 0
+    rejected_count: int = 0
 
     class Config:
         from_attributes = True

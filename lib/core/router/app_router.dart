@@ -1,39 +1,55 @@
-import 'package:go_router/go_router.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../presentation/pages/auth/login_page.dart';
 import '../../presentation/pages/auth/register_page.dart';
 import '../../presentation/pages/home/home_page.dart';
+import '../../presentation/pages/onboarding/onboarding_page.dart';
 import '../../presentation/pages/scanner/scanner_page.dart';
 import '../../presentation/pages/profile/profile_page.dart';
 import '../../presentation/pages/shopping_list/shopping_lists_page.dart';
 import '../../presentation/pages/shopping_list/shopping_list_detail_page.dart';
 import '../../presentation/pages/shopping_list/create_shopping_list_page.dart';
 import '../../presentation/pages/shopping_list/add_item_page.dart';
+import '../../presentation/pages/shopping_list/add_product_unified_page.dart';
 import '../../presentation/pages/history/price_history_page.dart';
 import '../../presentation/pages/comparison/price_comparison_page.dart';
+import '../../presentation/pages/supermarket/supermarket_activity_page.dart';
+import '../../presentation/pages/supermarket/add_price_to_store_page.dart';
 import '../../presentation/providers/auth_providers.dart';
+import '../../presentation/widgets/main_scaffold.dart';
+
+final _onboardingKey = 'onboarding_done';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final authState = ref.watch(firebaseAuthProvider);
 
   return GoRouter(
     initialLocation: '/login',
-    redirect: (context, state) {
+    redirect: (context, state) async {
       final isAuthenticated = authState.value != null;
-      final isAuthRoute = state.matchedLocation == '/login' ||
-          state.matchedLocation == '/register';
+      final location = state.matchedLocation;
+      final isAuthRoute = location == '/login' || location == '/register';
 
-      // Not authenticated and trying to access protected route
       if (!isAuthenticated && !isAuthRoute) {
         return '/login';
       }
 
-      // Authenticated and trying to access auth route
       if (isAuthenticated && isAuthRoute) {
+        final prefs = await SharedPreferences.getInstance();
+        final onboardingDone = prefs.getBool(_onboardingKey) ?? false;
+        if (!onboardingDone) return '/onboarding';
         return '/home';
       }
 
-      return null; // No redirect needed
+      if (isAuthenticated && location == '/onboarding') {
+        final prefs = await SharedPreferences.getInstance();
+        final onboardingDone = prefs.getBool(_onboardingKey) ?? false;
+        if (onboardingDone) return '/home';
+      }
+
+      return null;
     },
     routes: [
       // Auth Routes
@@ -47,48 +63,61 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'register',
         builder: (context, state) => const RegisterPage(),
       ),
-
-      // Main Routes
       GoRoute(
-        path: '/home',
-        name: 'home',
-        builder: (context, state) => const HomePage(),
-      ),
-      GoRoute(
-        path: '/scanner',
-        name: 'scanner',
-        builder: (context, state) => const ScannerPage(),
-      ),
-      GoRoute(
-        path: '/profile',
-        name: 'profile',
-        builder: (context, state) => const ProfilePage(),
+        path: '/onboarding',
+        name: 'onboarding',
+        builder: (context, state) => const OnboardingPage(),
       ),
 
-      // Shopping Lists
-      GoRoute(
-        path: '/shopping-lists',
-        name: 'shopping-lists',
-        builder: (context, state) => const ShoppingListsPage(),
-      ),
-      GoRoute(
-        path: '/shopping-lists/create',
-        name: 'create-shopping-list',
-        builder: (context, state) => const CreateShoppingListPage(),
-      ),
-      GoRoute(
-        path: '/shopping-lists/:id',
-        name: 'shopping-list-detail',
-        builder: (context, state) => ShoppingListDetailPage(
-          listId: state.pathParameters['id']!,
-        ),
-      ),
-      GoRoute(
-        path: '/shopping-lists/:id/add-item',
-        name: 'add-item',
-        builder: (context, state) => AddItemPage(
-          listId: state.pathParameters['id']!,
-        ),
+      // Main app with bottom navigation
+      ShellRoute(
+        builder: (context, state, child) =>
+            MainScaffold(state: state, child: child),
+        routes: [
+          GoRoute(
+            path: '/home',
+            name: 'home',
+            builder: (context, state) => const HomePage(),
+          ),
+          GoRoute(
+            path: '/scanner',
+            name: 'scanner',
+            builder: (context, state) => const ScannerPage(),
+          ),
+          GoRoute(
+            path: '/profile',
+            name: 'profile',
+            builder: (context, state) => const ProfilePage(),
+          ),
+          GoRoute(
+            path: '/shopping-lists',
+            name: 'shopping-lists',
+            builder: (context, state) => const ShoppingListsPage(),
+            routes: [
+              GoRoute(
+                path: 'create',
+                name: 'create-shopping-list',
+                builder: (context, state) => const CreateShoppingListPage(),
+              ),
+              GoRoute(
+                path: ':id',
+                name: 'shopping-list-detail',
+                builder: (context, state) => ShoppingListDetailPage(
+                  listId: state.pathParameters['id']!,
+                ),
+                routes: [
+                  GoRoute(
+                    path: 'add-item',
+                    name: 'add-item',
+                    builder: (context, state) => AddProductUnifiedPage(
+                      listId: state.pathParameters['id']!,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
       ),
 
       // Price History
@@ -117,6 +146,36 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => PriceComparisonPage(
           productId: state.pathParameters['id'],
         ),
+      ),
+
+      // Supermercado – atividade (produtos/preços recentes)
+      GoRoute(
+        path: '/supermarkets/:id/activity',
+        name: 'supermarket-activity',
+        builder: (context, state) {
+          final id = state.pathParameters['id']!;
+          final name = state.uri.queryParameters['name'] ?? 'Supermercado';
+          final city = state.uri.queryParameters['city'] ?? '';
+          return SupermarketActivityPage(
+            supermarketId: id,
+            supermarketName: name,
+            city: city,
+          );
+        },
+        routes: [
+          GoRoute(
+            path: 'add-price',
+            name: 'add-price-to-store',
+            builder: (context, state) {
+              final id = state.pathParameters['id']!;
+              final name = state.uri.queryParameters['name'] ?? 'Supermercado';
+              return AddPriceToStorePage(
+                supermarketId: id,
+                supermarketName: name,
+              );
+            },
+          ),
+        ],
       ),
     ],
   );

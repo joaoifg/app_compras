@@ -9,6 +9,11 @@ class ShoppingListItemCreate(BaseModel):
     price: Optional[float] = None
 
 
+class ShoppingListItemUpdate(BaseModel):
+    quantity: Optional[float] = None
+    price: Optional[float] = None
+
+
 class ShoppingListItemResponse(BaseModel):
     id: str
     product_id: str

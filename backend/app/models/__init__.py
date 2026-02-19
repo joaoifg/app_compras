@@ -6,9 +6,12 @@ from .shopping_list import ShoppingList, shopping_list_items
 from .user_score import UserScore
 from .badge import Badge, UserBadge
 from .notification_token import NotificationToken
+from .store_activity import StoreActivity
+from .region_fetch_log import RegionFetchLog
 
 __all__ = [
     "User", "Product", "Supermarket", "Price",
     "ShoppingList", "shopping_list_items",
     "UserScore", "Badge", "UserBadge", "NotificationToken",
+    "StoreActivity", "RegionFetchLog",
 ]

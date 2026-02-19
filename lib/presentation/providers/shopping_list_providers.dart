@@ -112,6 +112,24 @@ class ShoppingListDetailNotifier extends StateNotifier<AsyncValue<ShoppingList>>
     );
   }
 
+  Future<bool> updateItem(String itemId, {double? quantity, double? price}) async {
+    final result = await _repository.updateItem(listId, itemId,
+        quantity: quantity, price: price);
+    return result.fold(
+      (failure) => false,
+      (updatedItem) {
+        state.whenData((list) {
+          final updatedItems = list.items.map((item) {
+            if (item.id == itemId) return updatedItem;
+            return item;
+          }).toList();
+          state = AsyncValue.data(list.copyWith(items: updatedItems));
+        });
+        return true;
+      },
+    );
+  }
+
   Future<bool> deleteItem(String itemId) async {
     final result = await _repository.deleteItem(listId, itemId);
     return result.fold(

@@ -1,4 +1,4 @@
-from sqlalchemy import Column, String, Float, DateTime, ForeignKey, Index
+from sqlalchemy import Column, String, Float, DateTime, ForeignKey, Index, Boolean, Integer
 from sqlalchemy.orm import relationship
 from datetime import datetime
 from ..database import Base
@@ -13,6 +13,12 @@ class Price(Base):
     user_id = Column(String, ForeignKey("users.id"), nullable=False)
     price = Column(Float, nullable=False)
     date = Column(DateTime, default=datetime.utcnow, index=True)
+    
+    # Validação inteligente - prevenir sabotagem
+    is_suspicious = Column(Boolean, default=False, nullable=False)
+    needs_review = Column(Boolean, default=False, nullable=False)
+    confirmed_count = Column(Integer, default=0, nullable=False)  # Quantos usuários confirmaram este preço
+    rejected_count = Column(Integer, default=0, nullable=False)  # Quantos usuários rejeitaram
 
     # Relationships
     product = relationship("Product", back_populates="prices")
@@ -22,4 +28,6 @@ class Price(Base):
     __table_args__ = (
         Index('idx_price_product_date', 'product_id', 'date'),
         Index('idx_price_supermarket_date', 'supermarket_id', 'date'),
+        Index('idx_price_suspicious', 'is_suspicious'),
+        Index('idx_price_needs_review', 'needs_review'),
     )

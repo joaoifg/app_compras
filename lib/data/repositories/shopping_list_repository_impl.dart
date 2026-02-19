@@ -140,6 +140,37 @@ class ShoppingListRepositoryImpl implements ShoppingListRepository {
   }
 
   @override
+  FutureResult<ShoppingListItem> updateItem(
+    String listId,
+    String itemId, {
+    double? quantity,
+    double? price,
+  }) async {
+    try {
+      final body = <String, dynamic>{};
+      if (quantity != null) body['quantity'] = quantity;
+      if (price != null) body['price'] = price;
+      if (body.isEmpty) {
+        return Left(ServerFailure('Informe quantidade ou preço para atualizar'));
+      }
+      final model = await _apiClient.updateShoppingListItem(listId, itemId, body);
+      return Right(ShoppingListItem(
+        id: model['id'] as String,
+        productId: model['product_id'] as String,
+        productName: model['product_name'] as String,
+        quantity: (model['quantity'] as num).toDouble(),
+        isChecked: model['is_checked'] as bool,
+        price: model['price'] != null
+            ? (model['price'] as num).toDouble()
+            : null,
+      ));
+    } catch (e) {
+      appLogger.e('Update item error: $e');
+      return Left(ServerFailure('Falha ao atualizar item: $e'));
+    }
+  }
+
+  @override
   FutureResult<void> deleteItem(String listId, String itemId) async {
     try {
       await _apiClient.deleteShoppingListItem(listId, itemId);
