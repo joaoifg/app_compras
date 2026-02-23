@@ -29,6 +29,12 @@ mixin _$PriceModel {
   String get userId => throw _privateConstructorUsedError;
   double get price => throw _privateConstructorUsedError;
   DateTime get date => throw _privateConstructorUsedError;
+  @JsonKey(name: 'source')
+  String get source => throw _privateConstructorUsedError;
+  @JsonKey(name: 'confidence_score')
+  int get confidenceScore => throw _privateConstructorUsedError;
+  @JsonKey(name: 'source_ref')
+  String? get sourceRef => throw _privateConstructorUsedError;
 
   /// Serializes this PriceModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -52,7 +58,10 @@ abstract class $PriceModelCopyWith<$Res> {
       @JsonKey(name: 'supermarket_id') String supermarketId,
       @JsonKey(name: 'user_id') String userId,
       double price,
-      DateTime date});
+      DateTime date,
+      @JsonKey(name: 'source') String source,
+      @JsonKey(name: 'confidence_score') int confidenceScore,
+      @JsonKey(name: 'source_ref') String? sourceRef});
 }
 
 /// @nodoc
@@ -76,6 +85,9 @@ class _$PriceModelCopyWithImpl<$Res, $Val extends PriceModel>
     Object? userId = null,
     Object? price = null,
     Object? date = null,
+    Object? source = null,
+    Object? confidenceScore = null,
+    Object? sourceRef = freezed,
   }) {
     return _then(_value.copyWith(
       id: null == id
@@ -102,6 +114,18 @@ class _$PriceModelCopyWithImpl<$Res, $Val extends PriceModel>
           ? _value.date
           : date // ignore: cast_nullable_to_non_nullable
               as DateTime,
+      source: null == source
+          ? _value.source
+          : source // ignore: cast_nullable_to_non_nullable
+              as String,
+      confidenceScore: null == confidenceScore
+          ? _value.confidenceScore
+          : confidenceScore // ignore: cast_nullable_to_non_nullable
+              as int,
+      sourceRef: freezed == sourceRef
+          ? _value.sourceRef
+          : sourceRef // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -120,7 +144,10 @@ abstract class _$$PriceModelImplCopyWith<$Res>
       @JsonKey(name: 'supermarket_id') String supermarketId,
       @JsonKey(name: 'user_id') String userId,
       double price,
-      DateTime date});
+      DateTime date,
+      @JsonKey(name: 'source') String source,
+      @JsonKey(name: 'confidence_score') int confidenceScore,
+      @JsonKey(name: 'source_ref') String? sourceRef});
 }
 
 /// @nodoc
@@ -142,6 +169,9 @@ class __$$PriceModelImplCopyWithImpl<$Res>
     Object? userId = null,
     Object? price = null,
     Object? date = null,
+    Object? source = null,
+    Object? confidenceScore = null,
+    Object? sourceRef = freezed,
   }) {
     return _then(_$PriceModelImpl(
       id: null == id
@@ -168,6 +198,18 @@ class __$$PriceModelImplCopyWithImpl<$Res>
           ? _value.date
           : date // ignore: cast_nullable_to_non_nullable
               as DateTime,
+      source: null == source
+          ? _value.source
+          : source // ignore: cast_nullable_to_non_nullable
+              as String,
+      confidenceScore: null == confidenceScore
+          ? _value.confidenceScore
+          : confidenceScore // ignore: cast_nullable_to_non_nullable
+              as int,
+      sourceRef: freezed == sourceRef
+          ? _value.sourceRef
+          : sourceRef // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -181,7 +223,10 @@ class _$PriceModelImpl implements _PriceModel {
       @JsonKey(name: 'supermarket_id') required this.supermarketId,
       @JsonKey(name: 'user_id') required this.userId,
       required this.price,
-      required this.date});
+      required this.date,
+      @JsonKey(name: 'source') this.source = 'manual',
+      @JsonKey(name: 'confidence_score') this.confidenceScore = 50,
+      @JsonKey(name: 'source_ref') this.sourceRef});
 
   factory _$PriceModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$PriceModelImplFromJson(json);
@@ -201,10 +246,19 @@ class _$PriceModelImpl implements _PriceModel {
   final double price;
   @override
   final DateTime date;
+  @override
+  @JsonKey(name: 'source')
+  final String source;
+  @override
+  @JsonKey(name: 'confidence_score')
+  final int confidenceScore;
+  @override
+  @JsonKey(name: 'source_ref')
+  final String? sourceRef;
 
   @override
   String toString() {
-    return 'PriceModel(id: $id, productId: $productId, supermarketId: $supermarketId, userId: $userId, price: $price, date: $date)';
+    return 'PriceModel(id: $id, productId: $productId, supermarketId: $supermarketId, userId: $userId, price: $price, date: $date, source: $source, confidenceScore: $confidenceScore, sourceRef: $sourceRef)';
   }
 
   @override
@@ -219,13 +273,18 @@ class _$PriceModelImpl implements _PriceModel {
                 other.supermarketId == supermarketId) &&
             (identical(other.userId, userId) || other.userId == userId) &&
             (identical(other.price, price) || other.price == price) &&
-            (identical(other.date, date) || other.date == date));
+            (identical(other.date, date) || other.date == date) &&
+            (identical(other.source, source) || other.source == source) &&
+            (identical(other.confidenceScore, confidenceScore) ||
+                other.confidenceScore == confidenceScore) &&
+            (identical(other.sourceRef, sourceRef) ||
+                other.sourceRef == sourceRef));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
-      runtimeType, id, productId, supermarketId, userId, price, date);
+  int get hashCode => Object.hash(runtimeType, id, productId, supermarketId,
+      userId, price, date, source, confidenceScore, sourceRef);
 
   /// Create a copy of PriceModel
   /// with the given fields replaced by the non-null parameter values.
@@ -250,7 +309,10 @@ abstract class _PriceModel implements PriceModel {
       @JsonKey(name: 'supermarket_id') required final String supermarketId,
       @JsonKey(name: 'user_id') required final String userId,
       required final double price,
-      required final DateTime date}) = _$PriceModelImpl;
+      required final DateTime date,
+      @JsonKey(name: 'source') final String source,
+      @JsonKey(name: 'confidence_score') final int confidenceScore,
+      @JsonKey(name: 'source_ref') final String? sourceRef}) = _$PriceModelImpl;
 
   factory _PriceModel.fromJson(Map<String, dynamic> json) =
       _$PriceModelImpl.fromJson;
@@ -270,6 +332,15 @@ abstract class _PriceModel implements PriceModel {
   double get price;
   @override
   DateTime get date;
+  @override
+  @JsonKey(name: 'source')
+  String get source;
+  @override
+  @JsonKey(name: 'confidence_score')
+  int get confidenceScore;
+  @override
+  @JsonKey(name: 'source_ref')
+  String? get sourceRef;
 
   /// Create a copy of PriceModel
   /// with the given fields replaced by the non-null parameter values.

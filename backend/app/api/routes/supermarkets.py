@@ -1,6 +1,6 @@
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.orm import Session
-from sqlalchemy import func, desc, and_
+from sqlalchemy import func, desc, and_, or_
 from typing import List, Optional
 from uuid import uuid4
 from datetime import datetime, timedelta
@@ -22,6 +22,8 @@ from ...models.product import Product
 from ...models.user import User
 from ..deps import get_current_user_id, get_current_user
 from ...services.overpass_service import fetch_and_save_by_city, fetch_and_save_by_coords
+from ...constants.adjacent_cities import get_cities_with_adjacent
+from ...rate_limit import limiter
 
 import logging
 logger = logging.getLogger(__name__)
@@ -77,27 +79,42 @@ def _normalize_city(city: str) -> str:
     return s
 
 
+def _query_stores_by_cities(db: Session, city_original: str, limit: int = 200) -> list:
+    """Busca supermercados filtrando no DB por ILIKE nas cidades (+ adjacentes).
+    Usa ILIKE para case-insensitive; filtra acento em Python sobre o resultado reduzido."""
+    cities_expanded = get_cities_with_adjacent(city_original)
+    norm_set = {_normalize_city(c) for c in cities_expanded}
+
+    # Filtrar no DB com ILIKE (reduz drasticamente o volume)
+    ilike_filters = [func.lower(Supermarket.city).ilike(f"%{c}%") for c in cities_expanded]
+    if not ilike_filters:
+        return []
+
+    candidates = db.query(Supermarket).filter(or_(*ilike_filters)).limit(limit * 2).all()
+
+    # Refinamento em Python para acentos (sobre set pequeno)
+    return [s for s in candidates if _normalize_city(s.city) in norm_set][:limit]
+
+
 @router.get("/", response_model=List[SupermarketResponse])
 async def list_supermarkets(
     city: str = Query(...),
     limit: int = Query(50, ge=1, le=200),
     db: Session = Depends(get_db)
 ):
-    """List supermarkets in a city (busca case-insensitive e sem acentos)."""
+    """List supermarkets in a city + adjacentes (busca case-insensitive e sem acentos)."""
     norm = _normalize_city(city)
     if not norm:
         return []
-    # Compara normalizado para aceitar "São Paulo", "sao paulo", "SAO PAULO" etc
-    all_in_city = db.query(Supermarket).all()
-    matched = [s for s in all_in_city if _normalize_city(s.city) == norm][:limit]
+
+    matched = _query_stores_by_cities(db, city, limit)
 
     # Auto-fetch do Overpass se nenhum resultado
     if not matched:
         try:
             inserted = fetch_and_save_by_city(db, city)
             if inserted > 0:
-                all_in_city = db.query(Supermarket).all()
-                matched = [s for s in all_in_city if _normalize_city(s.city) == norm][:limit]
+                matched = _query_stores_by_cities(db, city, limit)
         except Exception as e:
             logger.warning("Overpass auto-fetch falhou em GET /supermarkets: %s", e)
 
@@ -184,24 +201,44 @@ def _get_update_status(last_activity_minutes_ago: Optional[int]) -> str:
     return "old"
 
 
-def _get_city_avg_by_product(db: Session, city_norm: str) -> dict:
-    """Média de preço por produto na cidade (30 dias, preços confirmados)."""
+def _get_city_avg_by_product(db: Session, city_norm: str, city_original: str = "") -> dict:
+    """Média ponderada por confidence_score por produto na cidade + adjacentes (30 dias, preços confirmados)."""
     start = datetime.utcnow() - timedelta(days=30)
-    all_stores = db.query(Supermarket).all()
-    store_ids = [s.id for s in all_stores if _normalize_city(s.city) == city_norm]
+
+    # Buscar store_ids filtrando no DB (evita carregar todos)
+    effective_city = city_original or city_norm
+    stores = _query_stores_by_cities(db, effective_city, limit=500) if effective_city else []
+    store_ids = [s.id for s in stores]
     if not store_ids:
         return {}
-    rows = (
-        db.query(Price.product_id, func.avg(Price.price).label("avg_price"))
+
+    # Fetch prices with confidence_score for weighted average
+    prices = (
+        db.query(Price.product_id, Price.price, Price.confidence_score)
         .filter(
             Price.supermarket_id.in_(store_ids),
             Price.date >= start,
             Price.is_suspicious == False,
             Price.needs_review == False,
         )
-        .group_by(Price.product_id)
+        .all()
     )
-    return {r[0]: r[1] for r in rows}
+
+    # Calculate weighted average: Σ(price × confidence) / Σ(confidence)
+    from collections import defaultdict
+    product_data: dict[str, list] = defaultdict(list)
+    for pid, price_val, conf in prices:
+        product_data[pid].append((price_val, conf if conf > 0 else 1))
+
+    result = {}
+    for pid, entries in product_data.items():
+        total_weight = sum(conf for _, conf in entries)
+        if total_weight > 0:
+            result[pid] = sum(p * c for p, c in entries) / total_weight
+        else:
+            result[pid] = sum(p for p, _ in entries) / len(entries)
+
+    return result
 
 
 def _count_promo_products(db: Session, store_id: str, city_avg: dict) -> int:
@@ -251,17 +288,22 @@ async def get_nearby_supermarkets(
     """
     radius_km = radius / 1000
 
-    all_stores = db.query(Supermarket).filter(
+    # Bounding box pre-filter (1 grau ≈ 111km) — reduz drasticamente a query
+    lat_delta = radius_km / 111.0
+    lng_delta = radius_km / (111.0 * max(math.cos(math.radians(lat)), 0.01))
+    candidates = db.query(Supermarket).filter(
         Supermarket.latitude.isnot(None),
-        Supermarket.longitude.isnot(None)
+        Supermarket.longitude.isnot(None),
+        Supermarket.latitude.between(lat - lat_delta, lat + lat_delta),
+        Supermarket.longitude.between(lng - lng_delta, lng + lng_delta),
     ).all()
 
     base = []
     city_norm = _normalize_city(city or "")
-    city_avg = _get_city_avg_by_product(db, city_norm) if city_norm else {}
+    city_avg = _get_city_avg_by_product(db, city_norm, city_original=city or "") if city_norm else {}
     user_store_map = {}
 
-    for s in all_stores:
+    for s in candidates:
         d = _haversine_distance(lat, lng, s.latitude, s.longitude)
         if d is not None and d <= radius_km:
             base.append((s, d))
@@ -273,11 +315,13 @@ async def get_nearby_supermarkets(
                 db, lat, lng, radius_m=int(radius), city_hint=city or ""
             )
             if inserted > 0:
-                all_stores = db.query(Supermarket).filter(
+                retry = db.query(Supermarket).filter(
                     Supermarket.latitude.isnot(None),
-                    Supermarket.longitude.isnot(None)
+                    Supermarket.longitude.isnot(None),
+                    Supermarket.latitude.between(lat - lat_delta, lat + lat_delta),
+                    Supermarket.longitude.between(lng - lng_delta, lng + lng_delta),
                 ).all()
-                for s in all_stores:
+                for s in retry:
                     d = _haversine_distance(lat, lng, s.latitude, s.longitude)
                     if d is not None and d <= radius_km:
                         base.append((s, d))
@@ -385,17 +429,22 @@ async def get_supermarkets_for_me(
     }
 
     city_norm = _normalize_city(effective_city)
-    city_avg = _get_city_avg_by_product(db, city_norm) if city_norm else {}
+    city_avg = _get_city_avg_by_product(db, city_norm, city_original=effective_city) if city_norm else {}
 
-    all_stores = db.query(Supermarket).filter(
-        Supermarket.latitude.isnot(None),
-        Supermarket.longitude.isnot(None)
-    ).all()
     base_stores = []
 
     if lat is not None and lng is not None:
-        # Geolocalização disponível: filtrar rigorosamente pelo raio
-        for s in all_stores:
+        # Bounding box pre-filter
+        lat_delta = radius_km / 111.0
+        lng_delta = radius_km / (111.0 * max(math.cos(math.radians(lat)), 0.01))
+        candidates = db.query(Supermarket).filter(
+            Supermarket.latitude.isnot(None),
+            Supermarket.longitude.isnot(None),
+            Supermarket.latitude.between(lat - lat_delta, lat + lat_delta),
+            Supermarket.longitude.between(lng - lng_delta, lng + lng_delta),
+        ).all()
+
+        for s in candidates:
             d = _haversine_distance(lat, lng, s.latitude, s.longitude)
             if d is not None and d <= radius_km:
                 base_stores.append((s, d))
@@ -407,11 +456,13 @@ async def get_supermarkets_for_me(
                     db, lat, lng, radius_m=int(radius), city_hint=effective_city
                 )
                 if inserted > 0:
-                    all_stores = db.query(Supermarket).filter(
+                    retry = db.query(Supermarket).filter(
                         Supermarket.latitude.isnot(None),
-                        Supermarket.longitude.isnot(None)
+                        Supermarket.longitude.isnot(None),
+                        Supermarket.latitude.between(lat - lat_delta, lat + lat_delta),
+                        Supermarket.longitude.between(lng - lng_delta, lng + lng_delta),
                     ).all()
-                    for s in all_stores:
+                    for s in retry:
                         d = _haversine_distance(lat, lng, s.latitude, s.longitude)
                         if d is not None and d <= radius_km:
                             base_stores.append((s, d))
@@ -419,15 +470,16 @@ async def get_supermarkets_for_me(
                 logger.warning("Overpass auto-fetch por coords falhou em /for-me: %s", e)
 
     elif city_norm:
-        # Sem GPS, fallback por cidade (sem filtro de raio possível)
-        base_stores = [(s, None) for s in all_stores if _normalize_city(s.city) == city_norm][:100]
+        # Sem GPS, fallback por cidade + adjacentes (sem filtro de raio possível)
+        matched = _query_stores_by_cities(db, effective_city, limit=100)
+        base_stores = [(s, None) for s in matched]
 
         if not base_stores:
             try:
                 inserted = fetch_and_save_by_city(db, effective_city)
                 if inserted > 0:
-                    all_stores = db.query(Supermarket).all()
-                    base_stores = [(s, None) for s in all_stores if _normalize_city(s.city) == city_norm][:100]
+                    matched = _query_stores_by_cities(db, effective_city, limit=100)
+                    base_stores = [(s, None) for s in matched]
             except Exception as e:
                 logger.warning("Overpass auto-fetch por cidade falhou em /for-me: %s", e)
 
@@ -487,7 +539,9 @@ async def get_supermarkets_for_me(
 
 
 @router.post("/fetch-region")
+@limiter.limit("5/minute")
 async def fetch_region(
+    request: Request,
     city: Optional[str] = Query(None, description="Cidade para buscar supermercados"),
     lat: Optional[float] = Query(None),
     lng: Optional[float] = Query(None),
@@ -530,7 +584,7 @@ async def get_store_promotions(
     if not city_norm:
         return []
 
-    city_avg = _get_city_avg_by_product(db, city_norm)
+    city_avg = _get_city_avg_by_product(db, city_norm, city_original=city)
     if not city_avg:
         return []
 
@@ -633,15 +687,18 @@ async def get_supermarket_activity(
     start_time = now - timedelta(hours=hours)
     today_start = datetime(now.year, now.month, now.day)
     
-    # Buscar atividades recentes
+    # Buscar atividades recentes (com dados do preço para source/freshness)
     activities = db.query(
         StoreActivity,
         Product.name.label("product_name"),
-        User.name.label("user_name")
+        User.name.label("user_name"),
+        Price,
     ).join(
         Product, StoreActivity.product_id == Product.id
     ).join(
         User, StoreActivity.user_id == User.id
+    ).outerjoin(
+        Price, StoreActivity.price_id == Price.id
     ).filter(
         StoreActivity.store_id == supermarket_id,
         StoreActivity.created_at >= start_time
@@ -668,11 +725,23 @@ async def get_supermarket_activity(
     
     # Formatar atividades
     activity_list = []
-    for activity, product_name, user_name in activities:
+    for activity, product_name, user_name, price_obj in activities:
         delta = now - activity.created_at
         minutes_ago = int(delta.total_seconds() / 60)
-        
-        activity_list.append({
+
+        # Compute freshness from price date
+        price_date = price_obj.date if price_obj else activity.created_at
+        age = now - price_date
+        if age <= timedelta(hours=24):
+            freshness = "fresh"
+        elif age <= timedelta(days=3):
+            freshness = "recent"
+        elif age <= timedelta(days=7):
+            freshness = "aging"
+        else:
+            freshness = "stale"
+
+        item = {
             "id": activity.id,
             "product_name": product_name,
             "price": activity.price,
@@ -680,7 +749,15 @@ async def get_supermarket_activity(
             "hours_ago": round(minutes_ago / 60, 1),
             "user_name": user_name,
             "created_at": activity.created_at.isoformat(),
-        })
+            "source": price_obj.source if price_obj else "manual",
+            "freshness": freshness,
+            "confidence_score": price_obj.confidence_score if price_obj else 50,
+            "confirmed_count": price_obj.confirmed_count if price_obj else 0,
+            "rejected_count": price_obj.rejected_count if price_obj else 0,
+            "is_suspicious": price_obj.is_suspicious if price_obj else False,
+            "price_id": price_obj.id if price_obj else None,
+        }
+        activity_list.append(item)
     
     return {
         "store": {

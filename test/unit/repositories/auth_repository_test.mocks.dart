@@ -378,6 +378,28 @@ class MockApiClient extends _i1.Mock implements _i12.ApiClient {
       ) as _i11.Future<List<Map<String, dynamic>>>);
 
   @override
+  _i11.Future<Map<String, dynamic>> confirmPrice(String? priceId) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #confirmPrice,
+          [priceId],
+        ),
+        returnValue:
+            _i11.Future<Map<String, dynamic>>.value(<String, dynamic>{}),
+      ) as _i11.Future<Map<String, dynamic>>);
+
+  @override
+  _i11.Future<Map<String, dynamic>> rejectPrice(String? priceId) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #rejectPrice,
+          [priceId],
+        ),
+        returnValue:
+            _i11.Future<Map<String, dynamic>>.value(<String, dynamic>{}),
+      ) as _i11.Future<Map<String, dynamic>>);
+
+  @override
   _i11.Future<Map<String, dynamic>> getLowestPrice(
     String? productId,
     String? city,
@@ -494,6 +516,25 @@ class MockApiClient extends _i1.Mock implements _i12.ApiClient {
         returnValue: _i11.Future<List<_i13.NearbySupermarketModel>>.value(
             <_i13.NearbySupermarketModel>[]),
       ) as _i11.Future<List<_i13.NearbySupermarketModel>>);
+
+  @override
+  _i11.Future<List<Map<String, dynamic>>> getStorePromotions(
+    String? id,
+    String? city, {
+    int? days,
+  }) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #getStorePromotions,
+          [
+            id,
+            city,
+          ],
+          {#days: days},
+        ),
+        returnValue: _i11.Future<List<Map<String, dynamic>>>.value(
+            <Map<String, dynamic>>[]),
+      ) as _i11.Future<List<Map<String, dynamic>>>);
 
   @override
   _i11.Future<_i7.Response<dynamic>> getSupermarketActivity(

@@ -10,7 +10,27 @@
       "Bash(docker exec:*)",
       "Bash(curl:*)",
       "Bash(python -c:*)",
-      "mcp__ide__getDiagnostics"
+      "mcp__ide__getDiagnostics",
+      "Bash(python -m py_compile:*)",
+      "Bash(dart analyze:*)",
+      "Bash(cat:*)",
+      "Bash(__NEW_LINE_c1d60f931c906708__ for file in \"backend/app/models/price_vote.py\" \"backend/app/main.py\" \"backend/app/schemas/price.py\" \"backend/app/api/routes/prices.py\" \"backend/app/api/routes/supermarkets.py\" \"backend/alembic/versions/c3d4e5f6a7b8_add_price_votes.py\")",
+      "Bash(do)",
+      "Bash(if [ -f \"$file\" ])",
+      "Bash(then)",
+      "Bash(echo:*)",
+      "Bash(else)",
+      "Bash(fi)",
+      "Bash(done)",
+      "Bash(__NEW_LINE_c1d60f931c906708__ echo \"\")",
+      "Bash(for file in \"lib/presentation/widgets/price_source_badge.dart\" \"lib/presentation/widgets/price_vote_buttons.dart\" \"lib/presentation/pages/supermarket/supermarket_activity_page.dart\" \"lib/presentation/pages/comparison/price_comparison_page.dart\" \"lib/data/datasources/remote/api_client.dart\" \"lib/data/models/price_model.dart\" \"lib/domain/entities/price.dart\")",
+      "Bash(__NEW_LINE_6b7bc41c339a8f60__ echo \"\")",
+      "Bash(__NEW_LINE_8052e2b5db3fead4__ echo \"confirmed_count in price_model.dart?\")",
+      "Bash(__NEW_LINE_8052e2b5db3fead4__ echo \"\")",
+      "Bash(flutter test:*)",
+      "Bash(grep:*)",
+      "Bash(xargs:*)",
+      "Bash(wc:*)"
     ]
   }
 }

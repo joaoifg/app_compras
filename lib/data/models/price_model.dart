@@ -13,6 +13,9 @@ class PriceModel with _$PriceModel {
     @JsonKey(name: 'user_id') required String userId,
     required double price,
     required DateTime date,
+    @JsonKey(name: 'source') @Default('manual') String source,
+    @JsonKey(name: 'confidence_score') @Default(50) int confidenceScore,
+    @JsonKey(name: 'source_ref') String? sourceRef,
   }) = _PriceModel;
 
   factory PriceModel.fromJson(Map<String, dynamic> json) =>
@@ -25,6 +28,9 @@ class PriceModel with _$PriceModel {
         userId: price.userId,
         price: price.price,
         date: price.date,
+        source: price.source,
+        confidenceScore: price.confidenceScore,
+        sourceRef: price.sourceRef,
       );
 }
 
@@ -36,5 +42,8 @@ extension PriceModelX on PriceModel {
         userId: userId,
         price: price,
         date: date,
+        source: source,
+        confidenceScore: confidenceScore,
+        sourceRef: sourceRef,
       );
 }

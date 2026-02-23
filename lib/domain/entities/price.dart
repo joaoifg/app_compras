@@ -11,5 +11,8 @@ class Price with _$Price {
     required double price,
     required DateTime date,
     required String userId,
+    @Default('manual') String source,
+    @Default(50) int confidenceScore,
+    String? sourceRef,
   }) = _Price;
 }

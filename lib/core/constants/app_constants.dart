@@ -4,14 +4,18 @@ class AppConstants {
   // App Info
   static const String appName = 'EconomizaBR';
   static const String appTagline = 'Seu analista inteligente de supermercado';
+  static const String appSlogan = 'Liste, compare e economize';
 
-  // API base URL: localhost when on web (Chrome), 10.0.2.2 when on Android emulator
+  // API base URL — configure via --dart-define=API_BASE_URL=https://api.economizabr.com/api/v1
+  // Default: emulador local (dev). Em produção, passe a URL HTTPS via dart-define.
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
     defaultValue: 'http://10.0.2.2:8000/api/v1',
   );
 
-  /// URL da API conforme a plataforma (web = localhost, mobile = 10.0.2.2 para emulador).
+  /// URL da API conforme a plataforma.
+  /// Produção: defina API_BASE_URL via --dart-define.
+  /// Dev: localhost (web) / 10.0.2.2 (emulador Android).
   static String get apiBaseUrl {
     const envUrl = String.fromEnvironment('API_BASE_URL', defaultValue: '');
     if (envUrl.isNotEmpty) return envUrl;

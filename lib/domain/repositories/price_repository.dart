@@ -24,4 +24,8 @@ abstract class PriceRepository {
     required String city,
     int? days,
   });
+
+  FutureResult<Map<String, dynamic>> confirmPrice(String priceId);
+
+  FutureResult<Map<String, dynamic>> rejectPrice(String priceId);
 }

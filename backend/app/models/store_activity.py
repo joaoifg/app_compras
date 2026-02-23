@@ -1,4 +1,4 @@
-from sqlalchemy import Column, String, Float, DateTime, ForeignKey, Index, Date
+from sqlalchemy import Column, String, Numeric, DateTime, ForeignKey, Index, Date
 from sqlalchemy.orm import relationship
 from sqlalchemy.ext.hybrid import hybrid_property
 from datetime import datetime
@@ -14,7 +14,7 @@ class StoreActivity(Base):
     price_id = Column(String, ForeignKey("prices.id"), nullable=False)
     user_id = Column(String, ForeignKey("users.id"), nullable=False)
     
-    price = Column(Float, nullable=False)
+    price = Column(Numeric(10, 2), nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow, index=True)
     
     # Relationships

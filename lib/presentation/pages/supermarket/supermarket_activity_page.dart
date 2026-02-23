@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../providers/repository_providers.dart';
+import '../../widgets/price_source_badge.dart';
+import '../../widgets/price_vote_buttons.dart';
 
 class SupermarketActivityPage extends ConsumerStatefulWidget {
   const SupermarketActivityPage({
@@ -304,6 +306,12 @@ class _SupermarketActivityPageState extends ConsumerState<SupermarketActivityPag
                         final timeAgo = minutesAgo < 60
                             ? '$minutesAgo min'
                             : '${hoursAgo.toStringAsFixed(1)} h';
+                        final source = item['source'] as String? ?? 'manual';
+                        final freshness = item['freshness'] as String?;
+                        final confirmedCount = item['confirmed_count'] as int? ?? 0;
+                        final rejectedCount = item['rejected_count'] as int? ?? 0;
+                        final priceId = item['price_id'] as String?;
+
                         return Container(
                           margin: const EdgeInsets.only(bottom: 10),
                           padding: const EdgeInsets.all(14),
@@ -313,35 +321,72 @@ class _SupermarketActivityPageState extends ConsumerState<SupermarketActivityPag
                                 BorderRadius.circular(AppTheme.radiusM),
                             boxShadow: AppTheme.softShadow,
                           ),
-                          child: Row(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      productName,
-                                      style: GoogleFonts.inter(
-                                        fontWeight: FontWeight.w600,
-                                      ),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          productName,
+                                          style: GoogleFonts.inter(
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          'Há $timeAgo',
+                                          style: GoogleFonts.inter(
+                                            fontSize: 12,
+                                            color: AppTheme.muted,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      'Há $timeAgo',
-                                      style: GoogleFonts.inter(
-                                        fontSize: 12,
-                                        color: AppTheme.muted,
-                                      ),
+                                  ),
+                                  Text(
+                                    'R\$ ${price.toStringAsFixed(2).replaceFirst('.', ',')}',
+                                    style: GoogleFonts.inter(
+                                      fontWeight: FontWeight.w700,
+                                      color: AppTheme.primaryColor,
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                ],
                               ),
-                              Text(
-                                'R\$ ${price.toStringAsFixed(2).replaceFirst('.', ',')}',
-                                style: GoogleFonts.inter(
-                                  fontWeight: FontWeight.w700,
-                                  color: AppTheme.primaryColor,
-                                ),
+                              const SizedBox(height: 8),
+                              Row(
+                                children: [
+                                  PriceSourceBadge(
+                                    source: source,
+                                    freshness: freshness,
+                                  ),
+                                  const Spacer(),
+                                  if (priceId != null)
+                                    PriceVoteButtons(
+                                      priceId: priceId,
+                                      confirmedCount: confirmedCount,
+                                      rejectedCount: rejectedCount,
+                                      onConfirm: (id) async {
+                                        final repo = ref.read(priceRepositoryProvider);
+                                        final result = await repo.confirmPrice(id);
+                                        result.fold(
+                                          (f) => throw Exception(f.toString()),
+                                          (_) {},
+                                        );
+                                      },
+                                      onReject: (id) async {
+                                        final repo = ref.read(priceRepositoryProvider);
+                                        final result = await repo.rejectPrice(id);
+                                        result.fold(
+                                          (f) => throw Exception(f.toString()),
+                                          (_) {},
+                                        );
+                                      },
+                                    ),
+                                ],
                               ),
                             ],
                           ),

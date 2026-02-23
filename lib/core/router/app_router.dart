@@ -17,6 +17,7 @@ import '../../presentation/pages/history/price_history_page.dart';
 import '../../presentation/pages/comparison/price_comparison_page.dart';
 import '../../presentation/pages/supermarket/supermarket_activity_page.dart';
 import '../../presentation/pages/supermarket/add_price_to_store_page.dart';
+import '../../presentation/pages/welcome/welcome_page.dart';
 import '../../presentation/providers/auth_providers.dart';
 import '../../presentation/widgets/main_scaffold.dart';
 
@@ -26,17 +27,19 @@ final routerProvider = Provider<GoRouter>((ref) {
   final authState = ref.watch(firebaseAuthProvider);
 
   return GoRouter(
-    initialLocation: '/login',
+    initialLocation: '/welcome',
     redirect: (context, state) async {
       final isAuthenticated = authState.value != null;
       final location = state.matchedLocation;
-      final isAuthRoute = location == '/login' || location == '/register';
+      final isPublicRoute = location == '/welcome' ||
+          location == '/login' ||
+          location == '/register';
 
-      if (!isAuthenticated && !isAuthRoute) {
-        return '/login';
+      if (!isAuthenticated && !isPublicRoute) {
+        return '/welcome';
       }
 
-      if (isAuthenticated && isAuthRoute) {
+      if (isAuthenticated && isPublicRoute) {
         final prefs = await SharedPreferences.getInstance();
         final onboardingDone = prefs.getBool(_onboardingKey) ?? false;
         if (!onboardingDone) return '/onboarding';
@@ -52,6 +55,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
+      // Welcome / Landing
+      GoRoute(
+        path: '/welcome',
+        name: 'welcome',
+        builder: (context, state) => const WelcomePage(),
+      ),
+
       // Auth Routes
       GoRoute(
         path: '/login',

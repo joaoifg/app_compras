@@ -6,6 +6,8 @@ import '../../../domain/entities/product.dart';
 import '../../providers/price_providers.dart';
 import '../../providers/auth_providers.dart';
 import '../../providers/repository_providers.dart';
+import '../../widgets/price_source_badge.dart';
+import '../../widgets/price_vote_buttons.dart';
 
 class PriceComparisonPage extends ConsumerStatefulWidget {
   final String? productId;
@@ -201,6 +203,11 @@ class _ComparisonResults extends ConsumerWidget {
               final diffPercent = lowestPrice > 0
                   ? ((price - lowestPrice) / lowestPrice * 100)
                   : 0.0;
+              final source = item['source'] as String? ?? 'manual';
+              final freshness = item['freshness'] as String?;
+              final confirmedCount = item['confirmed_count'] as int? ?? 0;
+              final rejectedCount = item['rejected_count'] as int? ?? 0;
+              final priceId = item['price_id'] as String?;
 
               return Card(
                 color: isLowest
@@ -213,49 +220,99 @@ class _ComparisonResults extends ConsumerWidget {
                             color: Colors.green, width: 2),
                       )
                     : null,
-                child: ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor:
-                        isLowest ? Colors.green : Colors.grey[300],
-                    child: Text(
-                      '${index + 1}',
-                      style: TextStyle(
-                        color: isLowest ? Colors.white : Colors.black,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  title: Text(
-                    supermarket['name'] as String,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  subtitle: Column(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(DateFormat('dd/MM/yyyy').format(date)),
-                      if (!isLowest)
-                        Text(
-                          '+${diffPercent.toStringAsFixed(1)}% mais caro',
-                          style: const TextStyle(
-                              color: Colors.red, fontSize: 12),
-                        ),
-                      if (isLowest)
-                        const Text(
-                          'Menor preco!',
-                          style: TextStyle(
-                              color: Colors.green,
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold),
-                        ),
+                      Row(
+                        children: [
+                          CircleAvatar(
+                            radius: 16,
+                            backgroundColor:
+                                isLowest ? Colors.green : Colors.grey[300],
+                            child: Text(
+                              '${index + 1}',
+                              style: TextStyle(
+                                color: isLowest ? Colors.white : Colors.black,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  supermarket['name'] as String,
+                                  style: const TextStyle(fontWeight: FontWeight.w600),
+                                ),
+                                Text(
+                                  DateFormat('dd/MM/yyyy').format(date),
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
+                                if (!isLowest)
+                                  Text(
+                                    '+${diffPercent.toStringAsFixed(1)}% mais caro',
+                                    style: const TextStyle(
+                                        color: Colors.red, fontSize: 12),
+                                  ),
+                                if (isLowest)
+                                  const Text(
+                                    'Menor preco!',
+                                    style: TextStyle(
+                                        color: Colors.green,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.bold),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          Text(
+                            'R\$ ${price.toStringAsFixed(2)}',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: isLowest ? Colors.green : null,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          PriceSourceBadge(
+                            source: source,
+                            freshness: freshness,
+                          ),
+                          const Spacer(),
+                          if (priceId != null)
+                            PriceVoteButtons(
+                              priceId: priceId,
+                              confirmedCount: confirmedCount,
+                              rejectedCount: rejectedCount,
+                              onConfirm: (id) async {
+                                final repo = ref.read(priceRepositoryProvider);
+                                final result = await repo.confirmPrice(id);
+                                result.fold(
+                                  (f) => throw Exception(f.toString()),
+                                  (_) {},
+                                );
+                              },
+                              onReject: (id) async {
+                                final repo = ref.read(priceRepositoryProvider);
+                                final result = await repo.rejectPrice(id);
+                                result.fold(
+                                  (f) => throw Exception(f.toString()),
+                                  (_) {},
+                                );
+                              },
+                            ),
+                        ],
+                      ),
                     ],
-                  ),
-                  trailing: Text(
-                    'R\$ ${price.toStringAsFixed(2)}',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: isLowest ? Colors.green : null,
-                    ),
                   ),
                 ),
               );

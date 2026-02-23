@@ -22,6 +22,9 @@ mixin _$Price {
   double get price => throw _privateConstructorUsedError;
   DateTime get date => throw _privateConstructorUsedError;
   String get userId => throw _privateConstructorUsedError;
+  String get source => throw _privateConstructorUsedError;
+  int get confidenceScore => throw _privateConstructorUsedError;
+  String? get sourceRef => throw _privateConstructorUsedError;
 
   /// Create a copy of Price
   /// with the given fields replaced by the non-null parameter values.
@@ -40,7 +43,10 @@ abstract class $PriceCopyWith<$Res> {
       String supermarketId,
       double price,
       DateTime date,
-      String userId});
+      String userId,
+      String source,
+      int confidenceScore,
+      String? sourceRef});
 }
 
 /// @nodoc
@@ -64,6 +70,9 @@ class _$PriceCopyWithImpl<$Res, $Val extends Price>
     Object? price = null,
     Object? date = null,
     Object? userId = null,
+    Object? source = null,
+    Object? confidenceScore = null,
+    Object? sourceRef = freezed,
   }) {
     return _then(_value.copyWith(
       id: null == id
@@ -90,6 +99,18 @@ class _$PriceCopyWithImpl<$Res, $Val extends Price>
           ? _value.userId
           : userId // ignore: cast_nullable_to_non_nullable
               as String,
+      source: null == source
+          ? _value.source
+          : source // ignore: cast_nullable_to_non_nullable
+              as String,
+      confidenceScore: null == confidenceScore
+          ? _value.confidenceScore
+          : confidenceScore // ignore: cast_nullable_to_non_nullable
+              as int,
+      sourceRef: freezed == sourceRef
+          ? _value.sourceRef
+          : sourceRef // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -107,7 +128,10 @@ abstract class _$$PriceImplCopyWith<$Res> implements $PriceCopyWith<$Res> {
       String supermarketId,
       double price,
       DateTime date,
-      String userId});
+      String userId,
+      String source,
+      int confidenceScore,
+      String? sourceRef});
 }
 
 /// @nodoc
@@ -129,6 +153,9 @@ class __$$PriceImplCopyWithImpl<$Res>
     Object? price = null,
     Object? date = null,
     Object? userId = null,
+    Object? source = null,
+    Object? confidenceScore = null,
+    Object? sourceRef = freezed,
   }) {
     return _then(_$PriceImpl(
       id: null == id
@@ -155,6 +182,18 @@ class __$$PriceImplCopyWithImpl<$Res>
           ? _value.userId
           : userId // ignore: cast_nullable_to_non_nullable
               as String,
+      source: null == source
+          ? _value.source
+          : source // ignore: cast_nullable_to_non_nullable
+              as String,
+      confidenceScore: null == confidenceScore
+          ? _value.confidenceScore
+          : confidenceScore // ignore: cast_nullable_to_non_nullable
+              as int,
+      sourceRef: freezed == sourceRef
+          ? _value.sourceRef
+          : sourceRef // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -168,7 +207,10 @@ class _$PriceImpl implements _Price {
       required this.supermarketId,
       required this.price,
       required this.date,
-      required this.userId});
+      required this.userId,
+      this.source = 'manual',
+      this.confidenceScore = 50,
+      this.sourceRef});
 
   @override
   final String id;
@@ -182,10 +224,18 @@ class _$PriceImpl implements _Price {
   final DateTime date;
   @override
   final String userId;
+  @override
+  @JsonKey()
+  final String source;
+  @override
+  @JsonKey()
+  final int confidenceScore;
+  @override
+  final String? sourceRef;
 
   @override
   String toString() {
-    return 'Price(id: $id, productId: $productId, supermarketId: $supermarketId, price: $price, date: $date, userId: $userId)';
+    return 'Price(id: $id, productId: $productId, supermarketId: $supermarketId, price: $price, date: $date, userId: $userId, source: $source, confidenceScore: $confidenceScore, sourceRef: $sourceRef)';
   }
 
   @override
@@ -200,12 +250,17 @@ class _$PriceImpl implements _Price {
                 other.supermarketId == supermarketId) &&
             (identical(other.price, price) || other.price == price) &&
             (identical(other.date, date) || other.date == date) &&
-            (identical(other.userId, userId) || other.userId == userId));
+            (identical(other.userId, userId) || other.userId == userId) &&
+            (identical(other.source, source) || other.source == source) &&
+            (identical(other.confidenceScore, confidenceScore) ||
+                other.confidenceScore == confidenceScore) &&
+            (identical(other.sourceRef, sourceRef) ||
+                other.sourceRef == sourceRef));
   }
 
   @override
-  int get hashCode => Object.hash(
-      runtimeType, id, productId, supermarketId, price, date, userId);
+  int get hashCode => Object.hash(runtimeType, id, productId, supermarketId,
+      price, date, userId, source, confidenceScore, sourceRef);
 
   /// Create a copy of Price
   /// with the given fields replaced by the non-null parameter values.
@@ -223,7 +278,10 @@ abstract class _Price implements Price {
       required final String supermarketId,
       required final double price,
       required final DateTime date,
-      required final String userId}) = _$PriceImpl;
+      required final String userId,
+      final String source,
+      final int confidenceScore,
+      final String? sourceRef}) = _$PriceImpl;
 
   @override
   String get id;
@@ -237,6 +295,12 @@ abstract class _Price implements Price {
   DateTime get date;
   @override
   String get userId;
+  @override
+  String get source;
+  @override
+  int get confidenceScore;
+  @override
+  String? get sourceRef;
 
   /// Create a copy of Price
   /// with the given fields replaced by the non-null parameter values.

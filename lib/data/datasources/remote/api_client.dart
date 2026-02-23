@@ -58,6 +58,12 @@ abstract class ApiClient {
     @Query('city') String city,
   );
 
+  @POST('/prices/{priceId}/confirm')
+  Future<Map<String, dynamic>> confirmPrice(@Path('priceId') String priceId);
+
+  @POST('/prices/{priceId}/reject')
+  Future<Map<String, dynamic>> rejectPrice(@Path('priceId') String priceId);
+
   @GET('/prices/product/{productId}/lowest')
   Future<Map<String, dynamic>> getLowestPrice(
     @Path('productId') String productId,

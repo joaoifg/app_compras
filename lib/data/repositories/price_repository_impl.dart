@@ -85,4 +85,26 @@ class PriceRepositoryImpl implements PriceRepository {
       return Left(NotFoundFailure('Nenhum preço encontrado'));
     }
   }
+
+  @override
+  FutureResult<Map<String, dynamic>> confirmPrice(String priceId) async {
+    try {
+      final result = await _apiClient.confirmPrice(priceId);
+      return Right(result);
+    } catch (e) {
+      appLogger.e('Confirm price error: $e');
+      return Left(ServerFailure('Falha ao confirmar preço: $e'));
+    }
+  }
+
+  @override
+  FutureResult<Map<String, dynamic>> rejectPrice(String priceId) async {
+    try {
+      final result = await _apiClient.rejectPrice(priceId);
+      return Right(result);
+    } catch (e) {
+      appLogger.e('Reject price error: $e');
+      return Left(ServerFailure('Falha ao rejeitar preço: $e'));
+    }
+  }
 }
